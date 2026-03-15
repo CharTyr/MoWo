@@ -37,10 +37,10 @@
 
 ## Phase 4: Asset Management Backend
 
-- [ ] 4.1 Configure S3 client with bucket layout: `avatars/{userId}/avatar-{timestamp}.png`, `rooms/{roomId}/assets/{assetId}/{filename}`, `rooms/{roomId}/versions/{versionNo}/thumb-512.png`
-- [ ] 4.2 Implement POST /v1/assets/upload-requests: presigned PUT URL (15min expiry), mime whitelist (image: png/jpeg/webp/gif, audio: mp3/ogg/wav, thumbnail: png), size limits (image≤10MB, audio≤8MB, thumbnail≤1MB)
-- [ ] 4.3 Implement POST /v1/assets/:assetId/complete: mark asset ready, validate (image: max 4096×4096px, audio: max 30s duration)
-- [ ] 4.4 Implement resolvedAssets assembly in room GET: signed URLs for private rooms (1h expiry), direct URLs for public rooms
+- [x] 4.1 Configure S3 client with bucket layout: `avatars/{userId}/avatar-{timestamp}.png`, `rooms/{roomId}/assets/{assetId}/{filename}`, `rooms/{roomId}/versions/{versionNo}/thumb-512.png`
+- [x] 4.2 Implement POST /v1/assets/upload-requests: presigned PUT URL (15min expiry), mime whitelist (image: png/jpeg/webp/gif, audio: mp3/ogg/wav, thumbnail: png), size limits (image≤10MB, audio≤8MB, thumbnail≤1MB)
+- [x] 4.3 Implement POST /v1/assets/:assetId/complete: mark asset ready, validate (image: max 4096×4096px, audio: max 30s duration)
+- [x] 4.4 Implement resolvedAssets assembly in room GET: signed URLs for private rooms (1h expiry), direct URLs for public rooms
 - [ ] 4.5 Write asset management tests: upload flow, mime rejection, dimension/duration validation
 
 ## Phase 5: Redis & WebSocket Backbone
