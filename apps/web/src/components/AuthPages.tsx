@@ -39,18 +39,18 @@ export function RegisterPage() {
   };
 
   return (
-    <div style={styles.page}>
-      <div style={styles.card}>
+    <div className="paper-texture" style={styles.page}>
+      <div className="sketchy-card animate-paper-in" style={styles.card}>
         <h1 style={styles.title}>Join MoWo</h1>
         <form onSubmit={handleSubmit} style={styles.form}>
-          <input placeholder="handle (e.g. alice_42)" value={handle} onChange={(e) => setHandle(e.target.value.toLowerCase())} style={styles.input} />
-          <input placeholder="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} style={styles.input} />
-          <input placeholder="password (10+ chars)" type="password" value={password} onChange={(e) => setPassword(e.target.value)} style={styles.input} />
-          <input placeholder="display name" value={displayName} onChange={(e) => setDisplayName(e.target.value)} style={styles.input} />
+          <input placeholder="handle (e.g. alice_42)" value={handle} onChange={(e) => setHandle(e.target.value.toLowerCase())} style={styles.input} className="sketchy-border" />
+          <input placeholder="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} style={styles.input} className="sketchy-border" />
+          <input placeholder="password (10+ chars)" type="password" value={password} onChange={(e) => setPassword(e.target.value)} style={styles.input} className="sketchy-border" />
+          <input placeholder="display name" value={displayName} onChange={(e) => setDisplayName(e.target.value)} style={styles.input} className="sketchy-border" />
           {error && <p style={styles.error}>{error}</p>}
-          <button type="submit" disabled={loading} style={styles.btn}>{loading ? 'Creating...' : 'Register'}</button>
+          <button type="submit" disabled={loading} style={styles.btn} className="sketchy-border">{loading ? 'Creating...' : 'Register'}</button>
         </form>
-        <p style={styles.link}>Already have an account? <a href="/login">Login</a></p>
+        <p style={styles.link}>Already have an account? <a href="/login" style={{color: 'var(--crayon-blue)'}}>Login</a></p>
       </div>
     </div>
   );
@@ -80,28 +80,28 @@ export function LoginPage() {
   };
 
   return (
-    <div style={styles.page}>
-      <div style={styles.card}>
+    <div className="paper-texture" style={styles.page}>
+      <div className="sketchy-card animate-paper-in" style={styles.card}>
         <h1 style={styles.title}>Welcome Back</h1>
         <form onSubmit={handleSubmit} style={styles.form}>
-          <input placeholder="handle" value={handle} onChange={(e) => setHandle(e.target.value.toLowerCase())} style={styles.input} />
-          <input placeholder="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} style={styles.input} />
+          <input placeholder="handle" value={handle} onChange={(e) => setHandle(e.target.value.toLowerCase())} style={styles.input} className="sketchy-border" />
+          <input placeholder="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} style={styles.input} className="sketchy-border" />
           {error && <p style={styles.error}>{error}</p>}
-          <button type="submit" disabled={loading} style={styles.btn}>{loading ? 'Logging in...' : 'Login'}</button>
+          <button type="submit" disabled={loading} style={styles.btn} className="sketchy-border">{loading ? 'Logging in...' : 'Login'}</button>
         </form>
-        <p style={styles.link}>No account? <a href="/register">Register</a></p>
+        <p style={styles.link}>No account? <a href="/register" style={{color: 'var(--crayon-blue)'}}>Register</a></p>
       </div>
     </div>
   );
 }
 
 const styles: Record<string, React.CSSProperties> = {
-  page: { display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '100vh', background: '#f5f5f5', fontFamily: '"Patrick Hand", cursive, sans-serif' },
-  card: { background: '#fff', padding: 32, borderRadius: 16, boxShadow: '0 4px 24px rgba(0,0,0,0.08)', width: 340 },
-  title: { textAlign: 'center', margin: '0 0 20px', fontSize: 24 },
-  form: { display: 'flex', flexDirection: 'column', gap: 10 },
-  input: { padding: '8px 12px', borderRadius: 8, border: '1px solid #ddd', fontSize: 14, fontFamily: 'inherit' },
-  btn: { padding: '10px', background: '#4A90D9', color: '#fff', border: 'none', borderRadius: 8, cursor: 'pointer', fontSize: 16, fontFamily: 'inherit' },
-  error: { color: '#e44', fontSize: 13, margin: 0 },
-  link: { textAlign: 'center', fontSize: 13, color: '#666', marginTop: 12 },
+  page: { display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '100vh' },
+  card: { width: 340, padding: 'var(--space-8)' },
+  title: { textAlign: 'center', margin: '0 0 20px', fontSize: 'var(--text-xl)', fontFamily: 'var(--font-display)', color: 'var(--ink)' },
+  form: { display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' },
+  input: { padding: '8px 12px', border: 'none', background: 'transparent', fontSize: 'var(--text-base)', color: 'var(--ink)' },
+  btn: { padding: '10px', background: 'var(--crayon-blue)', color: '#fff', border: 'none', cursor: 'pointer', fontSize: 'var(--text-base)', fontWeight: '600' },
+  error: { color: 'var(--crayon-red)', fontSize: 'var(--text-sm)', margin: 0 },
+  link: { textAlign: 'center', fontSize: 'var(--text-sm)', color: 'var(--ink-soft)', marginTop: 12 },
 };

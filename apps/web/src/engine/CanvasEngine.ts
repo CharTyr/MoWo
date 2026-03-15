@@ -135,9 +135,26 @@ export class CanvasEngine {
     const dpr = window.devicePixelRatio || 1;
 
     // Clear
-    ctx.setTransform(1, 0, 0, 0, 1, 0); // intentionally wrong — see below
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+
+    // ── Grid Background (Dot Grid) ──
+    ctx.save();
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    this.camera.applyTransform(ctx);
+    const visibleBounds = this.camera.getVisibleBounds();
+    const dotSpacing = 20;
+    const startX = Math.floor(visibleBounds.minX / dotSpacing) * dotSpacing;
+    const startY = Math.floor(visibleBounds.minY / dotSpacing) * dotSpacing;
+    ctx.fillStyle = '#A6988840'; // --ink-faint with opacity
+    for (let x = startX; x <= visibleBounds.maxX; x += dotSpacing) {
+      for (let y = startY; y <= visibleBounds.maxY; y += dotSpacing) {
+        ctx.beginPath();
+        ctx.arc(x, y, 1, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
 
     // Separate shapes into static and dynamic
     const staticShapes: ShapeV1[] = [];
@@ -193,23 +210,26 @@ export class CanvasEngine {
       const { width, height } = shape.size;
 
       ctx.save();
-      ctx.strokeStyle = '#4A90D9';
-      ctx.lineWidth = 1.5 / this.camera.zoom;
-      ctx.setLineDash([4 / this.camera.zoom, 4 / this.camera.zoom]);
+      ctx.strokeStyle = '#4A90D9'; // --crayon-blue
+      ctx.lineWidth = 2 / this.camera.zoom;
+      ctx.setLineDash([6 / this.camera.zoom, 4 / this.camera.zoom]); // more sketchy dash
+      
+      // Draw wobbly selection rect by using multiple lines or just the dash
       ctx.strokeRect(x - 2, y - 2, width + 4, height + 4);
       ctx.setLineDash([]);
 
-      // Resize handles (4 corners)
-      const handleSize = 6 / this.camera.zoom;
-      ctx.fillStyle = '#fff';
-      ctx.strokeStyle = '#4A90D9';
-      ctx.lineWidth = 1 / this.camera.zoom;
+      // Resize handles (4 corners) - sketchy style
+      const handleSize = 8 / this.camera.zoom;
+      ctx.fillStyle = '#FFF8F0'; // --paper
+      ctx.strokeStyle = '#2D2926'; // --ink
+      ctx.lineWidth = 1.5 / this.camera.zoom;
       for (const [hx, hy] of [
         [x - 2, y - 2],
         [x + width + 2, y - 2],
         [x - 2, y + height + 2],
         [x + width + 2, y + height + 2],
       ]) {
+        // Slightly wobbly handle position/rotation can be added here
         ctx.fillRect(hx - handleSize / 2, hy - handleSize / 2, handleSize, handleSize);
         ctx.strokeRect(hx - handleSize / 2, hy - handleSize / 2, handleSize, handleSize);
       }
@@ -219,26 +239,54 @@ export class CanvasEngine {
     // Visitor avatars (24×24 wiggly)
     for (const visitor of this.frameVisitors) {
       ctx.save();
+      // Apply a subtle wiggle to the avatar position
+      const wx = visitor.x + (Math.random() - 0.5) * 1;
+      const wy = visitor.y + (Math.random() - 0.5) * 1;
+
       if (visitor.bitmap) {
-        ctx.drawImage(visitor.bitmap, visitor.x - 12, visitor.y - 12, 24, 24);
+        // Draw with sketchy border
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(wx, wy, 13, 0, Math.PI * 2);
+        ctx.strokeStyle = '#2D2926'; // --ink
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.clip();
+        ctx.drawImage(visitor.bitmap, wx - 12, wy - 12, 24, 24);
+        ctx.restore();
       } else {
         // Fallback: colored circle with initial
-        ctx.fillStyle = '#6B7280';
+        ctx.fillStyle = '#6B5E54'; // --ink-soft
         ctx.beginPath();
-        ctx.arc(visitor.x, visitor.y, 12, 0, Math.PI * 2);
+        ctx.arc(wx, wy, 12, 0, Math.PI * 2);
         ctx.fill();
-        ctx.fillStyle = '#fff';
-        ctx.font = '10px sans-serif';
+        ctx.strokeStyle = '#2D2926'; // --ink
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        
+        ctx.fillStyle = '#FFF8F0'; // --paper
+        ctx.font = 'bold 12px "Patrick Hand", cursive';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(visitor.handle[0]?.toUpperCase() ?? '?', visitor.x, visitor.y);
+        ctx.fillText(visitor.handle[0]?.toUpperCase() ?? '?', wx, wy);
       }
 
-      // Name label
-      ctx.fillStyle = '#333';
-      ctx.font = `${11 / this.camera.zoom}px "Patrick Hand", sans-serif`;
+      // Name label - sketchy style
+      ctx.fillStyle = '#2D2926'; // --ink
+      ctx.font = `${13 / this.camera.zoom}px "Patrick Hand", cursive`;
       ctx.textAlign = 'center';
-      ctx.fillText(visitor.handle, visitor.x, visitor.y + 18);
+      
+      // Draw background for name label
+      const labelText = visitor.handle;
+      const labelWidth = ctx.measureText(labelText).width + 8;
+      ctx.fillStyle = '#FFF8F0ee'; // semi-transparent paper
+      ctx.fillRect(wx - labelWidth/2, wy + 16, labelWidth, 18);
+      ctx.strokeStyle = '#A69888'; // --ink-faint
+      ctx.lineWidth = 1;
+      ctx.strokeRect(wx - labelWidth/2, wy + 16, labelWidth, 18);
+      
+      ctx.fillStyle = '#2D2926';
+      ctx.fillText(labelText, wx, wy + 29);
       ctx.restore();
     }
   }

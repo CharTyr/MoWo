@@ -11,7 +11,12 @@ const TOOLS: { id: ToolType; label: string; key: string }[] = [
   { id: 'eraser', label: '✕', key: 'x' },
 ];
 
-const COLORS = ['#000000', '#FF3B30', '#FF9500', '#FFCC00', '#34C759', '#007AFF', '#5856D6', '#AF52DE', '#FF2D55', '#8E8E93'];
+const COLORS = [
+  '#2D2926', '#6B5E54', '#A69888', '#D4C8BC', '#FFF8F0', // Row 1 (基础)
+  '#D94F4F', '#E8873C', '#F2C94C', '#E06B8D', '#C74B8A', // Row 2 (暖色)
+  '#4A90D9', '#5BAE7C', '#8B6FC0', '#4DB6AC', '#5C7AEA', // Row 3 (冷色)
+  '#F4A4B8', '#F9D09B', '#A8D8B9', '#A4C4E8', '#C4AAD8'  // Row 4 (柔和)
+];
 
 function useToolStore<T>(selector: (s: ReturnType<typeof toolStore.getState>) => T): T {
   return useSyncExternalStore(
@@ -28,7 +33,7 @@ export function ToolBar() {
   const fillColor = useToolStore((s) => s.fillColor);
 
   return (
-    <div style={styles.container}>
+    <div className="sketchy-card" style={styles.container}>
       {/* Tool buttons */}
       <div style={styles.section}>
         {TOOLS.map((tool) => (
@@ -40,6 +45,7 @@ export function ToolBar() {
               ...(activeTool === tool.id ? styles.toolBtnActive : {}),
             }}
             title={`${tool.id} (${tool.key})`}
+            className={activeTool === tool.id ? 'sketchy-border' : ''}
           >
             {tool.label}
           </button>
@@ -50,7 +56,7 @@ export function ToolBar() {
       <div style={styles.divider} />
 
       {/* Stroke color picker */}
-      <div style={styles.section}>
+      <div style={styles.section} className="color-grid">
         {COLORS.map((color) => (
           <button
             key={color}
@@ -60,6 +66,7 @@ export function ToolBar() {
               backgroundColor: color,
               ...(strokeColor === color ? styles.colorBtnActive : {}),
             }}
+            className={strokeColor === color ? 'sketchy-border' : ''}
           />
         ))}
       </div>
@@ -107,65 +114,64 @@ export function ToolBar() {
 const styles: Record<string, React.CSSProperties> = {
   container: {
     position: 'fixed',
-    top: 12,
-    left: '50%',
-    transform: 'translateX(-50%)',
+    bottom: 'var(--space-4)',
+    left: 'var(--space-4)',
     display: 'flex',
+    flexDirection: 'column',
     alignItems: 'center',
-    gap: 4,
-    padding: '6px 12px',
-    background: '#fff',
-    borderRadius: 12,
-    boxShadow: '0 2px 12px rgba(0,0,0,0.12)',
-    zIndex: 100,
-    fontFamily: '"Patrick Hand", cursive, sans-serif',
-    fontSize: 14,
+    gap: 'var(--space-3)',
+    padding: 'var(--space-4)',
+    zIndex: 'var(--z-toolbar)',
+    width: 140,
   },
   section: {
     display: 'flex',
+    flexWrap: 'wrap',
     alignItems: 'center',
-    gap: 2,
+    justifyContent: 'center',
+    gap: 'var(--space-1)',
   },
   toolBtn: {
-    width: 32,
-    height: 32,
+    width: 36,
+    height: 36,
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
-    border: '1px solid transparent',
-    borderRadius: 6,
+    border: 'none',
     background: 'transparent',
     cursor: 'pointer',
-    fontSize: 16,
+    fontSize: 'var(--text-lg)',
+    fontFamily: 'var(--font-body)',
   },
   toolBtnActive: {
-    background: '#E8F0FE',
-    border: '1px solid #4A90D9',
+    background: 'var(--crayon-blue-soft)',
   },
   colorBtn: {
-    width: 20,
-    height: 20,
+    width: 18,
+    height: 18,
     borderRadius: '50%',
-    border: '2px solid transparent',
+    border: '1.5px solid var(--ink-faint)',
     cursor: 'pointer',
     padding: 0,
   },
   colorBtnActive: {
-    border: '2px solid #333',
-    boxShadow: '0 0 0 1px #fff',
+    transform: 'scale(1.2)',
+    borderColor: 'var(--ink)',
   },
   divider: {
-    width: 1,
-    height: 24,
-    background: '#e0e0e0',
-    margin: '0 4px',
+    width: '100%',
+    height: 1,
+    background: 'var(--ink-faint)',
+    opacity: 0.3,
   },
   label: {
-    fontSize: 12,
-    color: '#666',
-    whiteSpace: 'nowrap',
+    fontSize: 'var(--text-xs)',
+    color: 'var(--ink-soft)',
+    fontFamily: 'var(--font-ui)',
+    fontWeight: 'bold',
   },
   slider: {
-    width: 60,
+    width: '100%',
+    accentColor: 'var(--crayon-blue)',
   },
 };

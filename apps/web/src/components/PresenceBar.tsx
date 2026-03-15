@@ -12,7 +12,7 @@ export function PresenceBar() {
   if (visitors.length === 0) return null;
 
   return (
-    <div style={styles.bar}>
+    <div className="sketchy-card animate-wiggle-subtle" style={styles.bar}>
       {visitors.map((v) => (
         <VisitorBadge key={v.userId} visitor={v} />
       ))}
@@ -23,11 +23,11 @@ export function PresenceBar() {
 
 function VisitorBadge({ visitor }: { visitor: VisitorPresence }) {
   return (
-    <div style={styles.badge} title={`${visitor.displayName} (@${visitor.handle})`}>
+    <div style={styles.badge} title={`${visitor.displayName} (@${visitor.handle})`} className="animate-wiggle-subtle">
       {visitor.avatarPngUrl ? (
-        <img src={visitor.avatarPngUrl} width={32} height={32} style={styles.avatar} alt={visitor.handle} />
+        <img src={visitor.avatarPngUrl} width={32} height={32} style={styles.avatar} alt={visitor.handle} className="sketchy-border" />
       ) : (
-        <div style={styles.placeholder}>
+        <div style={styles.placeholder} className="sketchy-border">
           {visitor.handle[0]?.toUpperCase() ?? '?'}
         </div>
       )}
@@ -38,35 +38,33 @@ function VisitorBadge({ visitor }: { visitor: VisitorPresence }) {
 const styles: Record<string, React.CSSProperties> = {
   bar: {
     position: 'fixed',
-    top: 60,
-    right: 12,
+    top: 20,
+    right: 20,
     display: 'flex',
     alignItems: 'center',
-    gap: 4,
-    padding: '4px 8px',
-    background: '#fff',
-    borderRadius: 20,
-    boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
-    zIndex: 80,
+    gap: 'var(--space-2)',
+    padding: 'var(--space-2) var(--space-4)',
+    zIndex: 'var(--z-topbar)',
   },
   badge: { position: 'relative' },
-  avatar: { borderRadius: '50%', display: 'block' },
+  avatar: { borderRadius: '50%', display: 'block', border: '1.5px solid var(--ink)' },
   placeholder: {
     width: 32,
     height: 32,
     borderRadius: '50%',
-    background: '#6B7280',
-    color: '#fff',
+    background: 'var(--ink-soft)',
+    color: 'var(--paper)',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
-    fontSize: 14,
-    fontFamily: '"Patrick Hand", cursive, sans-serif',
+    fontSize: 'var(--text-sm)',
+    fontFamily: 'var(--font-body)',
   },
   count: {
-    fontSize: 12,
-    color: '#666',
-    marginLeft: 4,
-    fontFamily: '"Patrick Hand", cursive, sans-serif',
+    fontSize: 'var(--text-xs)',
+    color: 'var(--ink-soft)',
+    marginLeft: 'var(--space-1)',
+    fontFamily: 'var(--font-ui)',
+    fontWeight: 'bold',
   },
 };

@@ -1,0 +1,54 @@
+/* 轻微抖动 — 悬停反馈 */
+@keyframes wiggle-subtle {
+  0%, 100% { transform: rotate(0deg) translate(0, 0); }
+  25% { transform: rotate(-0.5deg) translate(-0.5px, 0.5px); }
+  50% { transform: rotate(0.3deg) translate(0.5px, -0.3px); }
+  75% { transform: rotate(-0.3deg) translate(-0.3px, 0.3px); }
+}
+
+/* 明显抖动 — 强调/活跃状态 */
+@keyframes wiggle-active {
+  0%, 100% { transform: rotate(0deg) translate(0, 0); }
+  20% { transform: rotate(-1deg) translate(-1px, 0.5px); }
+  40% { transform: rotate(0.8deg) translate(1px, -1px); }
+  60% { transform: rotate(-0.6deg) translate(-0.5px, 1px); }
+  80% { transform: rotate(0.4deg) translate(0.5px, -0.5px); }
+}
+
+/* 强烈抖动 — 传送门 */
+@keyframes wiggle-intense {
+  0%, 100% { transform: rotate(0deg) translate(0, 0) scale(1); }
+  15% { transform: rotate(-1.5deg) translate(-1.5px, 1px) scale(1.01); }
+  30% { transform: rotate(1.2deg) translate(1px, -1.5px) scale(0.99); }
+  50% { transform: rotate(-1deg) translate(-1px, 0.5px) scale(1.01); }
+  70% { transform: rotate(0.8deg) translate(1.5px, -1px) scale(1); }
+  85% { transform: rotate(-0.5deg) translate(-0.5px, 1px) scale(0.99); }
+}
+
+/* 纸页翻转 (Paper Flip) 入场动画 */
+@keyframes paper-in {
+  from {
+    transform: perspective(800px) rotateX(-15deg) translateY(20px);
+    opacity: 0;
+  }
+  to {
+    transform: perspective(800px) rotateX(0deg) translateY(0);
+    opacity: 1;
+  }
+}
+
+.animate-wiggle-subtle:hover {
+  animation: wiggle-subtle 0.3s infinite;
+}
+
+.animate-wiggle-active {
+  animation: wiggle-active 0.4s infinite;
+}
+
+.animate-wiggle-intense {
+  animation: wiggle-intense 0.5s infinite;
+}
+
+.animate-paper-in {
+  animation: paper-in 0.4s var(--ease-bounce) forwards;
+}

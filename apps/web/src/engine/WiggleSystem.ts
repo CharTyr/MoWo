@@ -1,14 +1,19 @@
 import type { ShapeV1 } from '@mowo/common';
 
-const WIGGLE_OFFSETS = [-2, -1, -1, 0, 1, 1, 2] as const;
 const FRAME_COUNT = 3;
 const WIGGLE_FPS = 12;
 const SYSTEM_FPS = 60;
 /** Advance wiggle frame every N system frames (60 / 12 = 5) */
 const FRAMES_PER_WIGGLE_TICK = Math.round(SYSTEM_FPS / WIGGLE_FPS);
 
-function randomOffset(): number {
-  return WIGGLE_OFFSETS[Math.floor(Math.random() * WIGGLE_OFFSETS.length)];
+export enum WiggleIntensity {
+  SUBTLE = 1,
+  NORMAL = 2,
+  INTENSE = 4,
+}
+
+function randomOffset(intensity: number): number {
+  return (Math.random() - 0.5) * intensity * 2;
 }
 
 export interface WiggleFrame {
@@ -17,13 +22,13 @@ export interface WiggleFrame {
 
 /**
  * Generate 3 wiggle frame variants for a set of points.
- * Each frame applies a small random offset to every point.
+ * Each frame applies a random offset based on intensity.
  */
-export function generateWiggleFrames(points: number[][]): WiggleFrame[] {
+export function generateWiggleFrames(points: number[][], intensity = WiggleIntensity.NORMAL): WiggleFrame[] {
   const frames: WiggleFrame[] = [];
   for (let f = 0; f < FRAME_COUNT; f++) {
     frames.push({
-      points: points.map(([x, y]) => [x + randomOffset(), y + randomOffset()]),
+      points: points.map(([x, y]) => [x + randomOffset(intensity), y + randomOffset(intensity)]),
     });
   }
   return frames;
@@ -52,7 +57,9 @@ export class WiggleSystem {
   registerShape(shape: ShapeV1): void {
     if (!shape.style.wiggle) return;
     if (shape.type === 'freehand' && shape.points?.length) {
-      this.frames.set(shape.id, generateWiggleFrames(shape.points));
+      let intensity = WiggleIntensity.NORMAL;
+      if (shape.type === 'portal') intensity = WiggleIntensity.INTENSE;
+      this.frames.set(shape.id, generateWiggleFrames(shape.points, intensity));
     }
   }
 

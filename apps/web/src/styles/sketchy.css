@@ -1,0 +1,47 @@
+.sketchy-border {
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-sketchy);
+  box-shadow: var(--shadow-sketchy);
+  transition: transform var(--duration-fast) var(--ease-bounce);
+}
+
+.sketchy-border:active {
+  transform: scale(0.98);
+  box-shadow: 1px 1px 0 var(--ink-faint);
+}
+
+.sketchy-dashed {
+  border-style: dashed;
+}
+
+/* For larger elements like cards/modals */
+.sketchy-card {
+  background-color: var(--paper);
+  border: 1.5px solid var(--ink-faint);
+  border-radius: var(--radius-sketchy);
+  box-shadow: var(--shadow-sketchy-lg);
+  padding: var(--space-6);
+  position: relative;
+}
+
+/* SVG Filter approach (for browsers that support it well) */
+.sketchy-filter {
+  filter: url(#sketchy-filter);
+}
+
+/* We should provide an SVG filter in a global component or as a data URI if possible, 
+   but for CSS utility, we usually define the filter in the HTML. 
+   As an alternative, we stick to the radius trick. */
+
+/* Helper for rotation to increase organic feel */
+.sketchy-rotate-sm { transform: rotate(-1deg); }
+.sketchy-rotate-md { transform: rotate(1.5deg); }
+
+/* Global Button Hover Wiggle */
+button:not(:disabled):hover {
+  animation: wiggle-subtle 0.3s infinite;
+}
+
+button:not(:disabled):active {
+  transform: scale(0.98);
+}

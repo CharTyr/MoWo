@@ -12,9 +12,10 @@ const MAX_POINTS_PER_STROKE = 500;
 const MAX_UNDO = 20;
 
 const CRAYON_PALETTE = [
-  '#000000', '#FFFFFF', '#FF3B30', '#FF9500', '#FFCC00',
-  '#34C759', '#007AFF', '#5856D6', '#AF52DE', '#FF2D55',
-  '#8E8E93', '#A2845E',
+  '#2D2926', '#6B5E54', '#A69888', '#D4C8BC', '#FFF8F0', // Row 1 (基础)
+  '#D94F4F', '#E8873C', '#F2C94C', '#E06B8D', '#C74B8A', // Row 2 (暖色)
+  '#4A90D9', '#5BAE7C', '#8B6FC0', '#4DB6AC', '#5C7AEA', // Row 3 (冷色)
+  '#F4A4B8', '#F9D09B', '#A8D8B9', '#A4C4E8', '#C4AAD8'  // Row 4 (柔和)
 ];
 
 interface AvatarStroke {
@@ -57,11 +58,11 @@ export function AvatarEditor({ forced = false }: AvatarEditorProps) {
     ctx.clearRect(0, 0, DISPLAY_SIZE, DISPLAY_SIZE);
 
     // Background
-    ctx.fillStyle = '#FAFAFA';
+    ctx.fillStyle = '#FFF8F0'; // --paper
     ctx.fillRect(0, 0, DISPLAY_SIZE, DISPLAY_SIZE);
 
     // Grid lines for reference
-    ctx.strokeStyle = '#eee';
+    ctx.strokeStyle = '#A6988840'; // --ink-faint with opacity
     ctx.lineWidth = 0.5;
     for (let i = 0; i <= STORED_SIZE; i += 8) {
       ctx.beginPath();
@@ -166,8 +167,8 @@ export function AvatarEditor({ forced = false }: AvatarEditorProps) {
   };
 
   return (
-    <div style={styles.overlay}>
-      <div style={styles.modal}>
+    <div style={styles.overlay} className="paper-texture">
+      <div style={styles.modal} className="sketchy-card animate-paper-in">
         <h2 style={styles.title}>Draw Your Avatar</h2>
         <div style={styles.content}>
           {/* Editor canvas */}
@@ -181,6 +182,7 @@ export function AvatarEditor({ forced = false }: AvatarEditorProps) {
               onPointerMove={onPointerMove}
               onPointerUp={onPointerUp}
               onPointerLeave={onPointerUp}
+              className="sketchy-border"
             />
             <div style={styles.counter}>{strokes.length}/{MAX_STROKES}</div>
           </div>
@@ -204,6 +206,7 @@ export function AvatarEditor({ forced = false }: AvatarEditorProps) {
                 backgroundColor: c,
                 ...(color === c ? styles.colorBtnActive : {}),
               }}
+              className={color === c ? 'sketchy-border' : ''}
             />
           ))}
         </div>
@@ -211,14 +214,14 @@ export function AvatarEditor({ forced = false }: AvatarEditorProps) {
         {/* Width slider */}
         <div style={styles.controls}>
           <label style={styles.label}>{width}px</label>
-          <input type="range" min={1} max={6} value={width} onChange={(e) => setWidth(Number(e.target.value))} />
-          <button onClick={handleUndo} style={styles.actionBtn} disabled={undoStack.length === 0}>Undo</button>
-          <button onClick={handleClear} style={styles.actionBtn}>Clear</button>
+          <input type="range" min={1} max={6} value={width} onChange={(e) => setWidth(Number(e.target.value))} style={styles.slider} />
+          <button onClick={handleUndo} style={styles.actionBtn} disabled={undoStack.length === 0} className="sketchy-border">Undo</button>
+          <button onClick={handleClear} style={styles.actionBtn} className="sketchy-border">Clear</button>
         </div>
 
         {error && <p style={styles.error}>{error}</p>}
 
-        <button onClick={handleSave} disabled={saving} style={styles.saveBtn}>
+        <button onClick={handleSave} disabled={saving} style={styles.saveBtn} className="sketchy-border">
           {saving ? 'Saving...' : 'Save Avatar'}
         </button>
       </div>
@@ -254,6 +257,10 @@ function WigglePreview({ strokes, size }: { strokes: AvatarStroke[]; size: numbe
       frameRef.current = (frameRef.current + 1) % 3;
       ctx.clearRect(0, 0, size, size);
 
+      // Background for preview
+      ctx.fillStyle = '#FFF8F0';
+      ctx.fillRect(0, 0, size, size);
+
       for (const { stroke, frames } of wiggleData) {
         const frame = frames[frameRef.current];
         ctx.beginPath();
@@ -277,7 +284,7 @@ function WigglePreview({ strokes, size }: { strokes: AvatarStroke[]; size: numbe
     return () => cancelAnimationFrame(animId);
   }, [strokes, size]);
 
-  return <canvas ref={canvasRef} width={size} height={size} style={{ border: '1px solid #eee', borderRadius: 4, background: '#fafafa' }} />;
+  return <canvas ref={canvasRef} width={size} height={size} style={{ border: '1.5px solid var(--ink-faint)', borderRadius: '50%', background: 'var(--paper)' }} className="animate-wiggle-subtle" />;
 }
 
 function drawStroke(ctx: CanvasRenderingContext2D, stroke: AvatarStroke, scale: number) {
@@ -295,21 +302,22 @@ function drawStroke(ctx: CanvasRenderingContext2D, stroke: AvatarStroke, scale: 
 }
 
 const styles: Record<string, React.CSSProperties> = {
-  overlay: { position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 200 },
-  modal: { background: '#fff', borderRadius: 16, padding: 24, boxShadow: '0 8px 40px rgba(0,0,0,0.2)', fontFamily: '"Patrick Hand", cursive, sans-serif', maxWidth: 420 },
-  title: { textAlign: 'center', margin: '0 0 16px' },
-  content: { display: 'flex', gap: 16, alignItems: 'flex-start' },
+  overlay: { position: 'fixed', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 'var(--z-modal)' },
+  modal: { padding: 'var(--space-6)', maxWidth: 440, display: 'flex', flexDirection: 'column', alignItems: 'center' },
+  title: { textAlign: 'center', margin: '0 0 var(--space-4)', color: 'var(--ink)', fontFamily: 'var(--font-display)', fontSize: 'var(--text-xl)' },
+  content: { display: 'flex', gap: 'var(--space-4)', alignItems: 'flex-start' },
   editorArea: { position: 'relative' },
-  canvas: { border: '2px solid #ddd', borderRadius: 8, cursor: 'crosshair', touchAction: 'none' },
-  counter: { position: 'absolute', bottom: 4, right: 8, fontSize: 12, color: '#999' },
-  previewArea: { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 },
-  previewLabel: { fontSize: 12, color: '#999', margin: 0 },
-  palette: { display: 'flex', gap: 4, marginTop: 12, flexWrap: 'wrap', justifyContent: 'center' },
-  colorBtn: { width: 24, height: 24, borderRadius: '50%', border: '2px solid transparent', cursor: 'pointer', padding: 0 },
-  colorBtnActive: { border: '2px solid #333', boxShadow: '0 0 0 1px #fff' },
-  controls: { display: 'flex', alignItems: 'center', gap: 8, marginTop: 10, justifyContent: 'center' },
-  label: { fontSize: 12, color: '#666' },
-  actionBtn: { padding: '4px 10px', fontSize: 12, border: '1px solid #ddd', borderRadius: 6, background: '#fff', cursor: 'pointer' },
-  error: { color: '#e44', fontSize: 13, textAlign: 'center', margin: '8px 0 0' },
-  saveBtn: { width: '100%', padding: 10, background: '#4A90D9', color: '#fff', border: 'none', borderRadius: 8, cursor: 'pointer', fontSize: 16, marginTop: 12, fontFamily: 'inherit' },
+  canvas: { cursor: 'crosshair', touchAction: 'none', background: 'var(--paper)' },
+  counter: { position: 'absolute', bottom: 4, right: 8, fontSize: 'var(--text-xs)', color: 'var(--ink-faint)', fontFamily: 'var(--font-ui)' },
+  previewArea: { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'var(--space-2)' },
+  previewLabel: { fontSize: 'var(--text-xs)', color: 'var(--ink-soft)', margin: 0, fontFamily: 'var(--font-ui)', fontWeight: 'bold' },
+  palette: { display: 'flex', gap: 4, marginTop: 'var(--space-4)', flexWrap: 'wrap', justifyContent: 'center' },
+  colorBtn: { width: 22, height: 22, borderRadius: '50%', border: '1.5px solid var(--ink-faint)', cursor: 'pointer', padding: 0 },
+  colorBtnActive: { transform: 'scale(1.1)', borderColor: 'var(--ink)' },
+  controls: { display: 'flex', alignItems: 'center', gap: 'var(--space-2)', marginTop: 'var(--space-3)', justifyContent: 'center' },
+  label: { fontSize: 'var(--text-sm)', color: 'var(--ink-soft)', fontFamily: 'var(--font-ui)' },
+  slider: { width: 80, accentColor: 'var(--crayon-blue)' },
+  actionBtn: { padding: '4px 12px', fontSize: 'var(--text-sm)', background: 'var(--paper-alt)', cursor: 'pointer', fontFamily: 'var(--font-body)' },
+  error: { color: 'var(--crayon-red)', fontSize: 'var(--text-sm)', textAlign: 'center', margin: '8px 0 0' },
+  saveBtn: { width: '100%', padding: 12, background: 'var(--crayon-blue)', color: '#fff', border: 'none', cursor: 'pointer', fontSize: 'var(--text-base)', marginTop: 'var(--space-4)', fontWeight: 'bold' },
 };

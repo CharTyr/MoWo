@@ -1,3 +1,8 @@
+import './styles/tokens.css';
+import './styles/textures.css';
+import './styles/animations.css';
+import './styles/sketchy.css';
+import './index.css';
 import { StrictMode, useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
