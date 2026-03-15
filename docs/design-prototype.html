@@ -1,0 +1,1916 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MoWo - Design Prototype</title>
+
+<!-- Google Fonts: Hand-drawn typography stack -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Patrick+Hand&family=Nunito:wght@400;600;700&family=Victor+Mono:wght@400;600&display=swap" rel="stylesheet">
+
+<style>
+/* ==========================================================================
+   MOWO DESIGN PROTOTYPE
+   ==========================================================================
+   This prototype demonstrates the full "Hand-drawn Doodle" aesthetic for
+   MoWo. Every UI element is designed to feel like it was sketched with
+   crayons on notebook paper — buttons wobble, borders are imperfect, and
+   the whole interface breathes with subtle wiggly animations.
+
+   Design decisions are annotated with comments throughout.
+   ========================================================================== */
+
+/* === RESET === */
+*, *::before, *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* === DESIGN TOKENS === */
+:root {
+  /* --- Paper Palette (Light Mode: warm notebook paper) --- */
+  --paper: #FFF8F0;
+  --paper-alt: #F5EDE3;
+  --paper-deep: #EDE4D8;
+  --ink: #2D2926;
+  --ink-soft: #6B5E54;
+  --ink-faint: #A6988840;
+  --ink-faint-solid: #A69888;
+
+  /* --- Crayon Colors (bold, slightly desaturated like real crayons) --- */
+  --crayon-blue: #4A90D9;
+  --crayon-blue-soft: #4A90D925;
+  --crayon-orange: #E8873C;
+  --crayon-pink: #E06B8D;
+  --crayon-green: #5BAE7C;
+  --crayon-yellow: #F2C94C;
+  --crayon-red: #D94F4F;
+  --crayon-purple: #8B6FC0;
+  --crayon-teal: #4DB6AC;
+
+  /* --- Typography --- */
+  --font-display: 'Caveat', 'Segoe Print', cursive;
+  --font-body: 'Patrick Hand', 'Comic Sans MS', cursive;
+  --font-ui: 'Nunito', system-ui, sans-serif;
+  --font-mono: 'Victor Mono', 'Cascadia Code', monospace;
+
+  /* --- Spacing (4px base unit) --- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  /* --- Sketchy Border Radius (asymmetric = hand-drawn feel) ---
+       This trick uses wildly different values for each corner to create
+       the illusion of an imperfect, hand-drawn rectangle. */
+  --radius-sketchy: 255px 15px 225px 15px / 15px 225px 15px 255px;
+  --radius-sketchy-sm: 30px 4px 25px 4px / 4px 25px 4px 30px;
+
+  /* --- Shadows (offset solid shadows like marker under paper) --- */
+  --shadow-sketchy: 3px 3px 0 #A6988850;
+  --shadow-float: 4px 4px 0 #A6988860;
+  --shadow-heavy: 5px 5px 0 #A6988870;
+
+  /* --- Z-index layers --- */
+  --z-canvas: 0;
+  --z-toolbar: 100;
+  --z-panel: 200;
+  --z-topbar: 300;
+  --z-tooltip: 400;
+  --z-modal: 500;
+  --z-toast: 600;
+
+  /* --- Animation timing --- */
+  --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* === DARK MODE: CHALKBOARD ===
+   Dark mode transforms the warm paper into a school chalkboard.
+   Colors shift to "chalk-on-slate" — slightly muted, dusty,
+   with a green-gray base that's authentic to real chalkboards. */
+[data-theme="dark"] {
+  --paper: #2A3028;
+  --paper-alt: #343C32;
+  --paper-deep: #242B22;
+  --ink: #E8E2D8;
+  --ink-soft: #B8B0A4;
+  --ink-faint: #6B656040;
+  --ink-faint-solid: #6B6560;
+  --crayon-blue: #6AACED;
+  --crayon-orange: #F0A05A;
+  --crayon-pink: #E888A4;
+  --crayon-green: #78C896;
+  --crayon-yellow: #F5D76E;
+  --crayon-red: #E86B6B;
+  --crayon-purple: #A88BD8;
+  --crayon-teal: #6DCEC4;
+  --shadow-sketchy: 3px 3px 0 rgba(0,0,0,0.35);
+  --shadow-float: 4px 4px 0 rgba(0,0,0,0.4);
+  --shadow-heavy: 5px 5px 0 rgba(0,0,0,0.45);
+}
+
+/* === ANIMATIONS ===
+   These wiggle keyframes are the SOUL of MoWo.
+   They simulate the jittery, alive feeling of hand-drawn lines. */
+
+/* Subtle wiggle: used on hover for buttons and interactive elements */
+@keyframes wiggle-subtle {
+  0%, 100% { transform: rotate(0deg) translate(0, 0); }
+  25% { transform: rotate(-0.5deg) translate(-0.5px, 0.5px); }
+  50% { transform: rotate(0.3deg) translate(0.5px, -0.3px); }
+  75% { transform: rotate(-0.3deg) translate(-0.3px, 0.3px); }
+}
+
+/* Active wiggle: for selected/active states, more noticeable */
+@keyframes wiggle-active {
+  0%, 100% { transform: rotate(0deg) translate(0, 0); }
+  20% { transform: rotate(-1deg) translate(-1px, 0.5px); }
+  40% { transform: rotate(0.8deg) translate(1px, -1px); }
+  60% { transform: rotate(-0.6deg) translate(-0.5px, 1px); }
+  80% { transform: rotate(0.4deg) translate(0.5px, -0.5px); }
+}
+
+/* Intense wiggle: for portals — feels like energy radiating */
+@keyframes wiggle-intense {
+  0%, 100% { transform: rotate(0deg) translate(0, 0) scale(1); }
+  15% { transform: rotate(-1.5deg) translate(-1.5px, 1px) scale(1.01); }
+  30% { transform: rotate(1.2deg) translate(1px, -1.5px) scale(0.99); }
+  50% { transform: rotate(-1deg) translate(-1px, 0.5px) scale(1.015); }
+  70% { transform: rotate(0.8deg) translate(1.5px, -1px) scale(1); }
+  85% { transform: rotate(-0.5deg) translate(-0.5px, 1px) scale(0.99); }
+}
+
+/* Pencil stroke drawing animation for SVG paths */
+@keyframes pencil-draw {
+  from { stroke-dashoffset: 200; }
+  to { stroke-dashoffset: 0; }
+}
+
+/* Pulse glow for portals */
+@keyframes portal-glow {
+  0%, 100% { box-shadow: 0 0 8px var(--crayon-purple), var(--shadow-sketchy); }
+  50% { box-shadow: 0 0 20px var(--crayon-purple), 0 0 40px rgba(139, 111, 192, 0.2), var(--shadow-sketchy); }
+}
+
+/* Float in animation for panels */
+@keyframes paper-slide-in {
+  from {
+    transform: translateX(100%) rotate(2deg);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0) rotate(0deg);
+    opacity: 1;
+  }
+}
+
+/* Toast notification entrance */
+@keyframes toast-in {
+  from {
+    transform: translateY(20px) rotate(-1deg);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0) rotate(0deg);
+    opacity: 1;
+  }
+}
+
+/* Doodle loading spinner: a wobbly circle being drawn */
+@keyframes doodle-spin {
+  0% { stroke-dashoffset: 157; transform: rotate(0deg); }
+  50% { stroke-dashoffset: 40; }
+  100% { stroke-dashoffset: 157; transform: rotate(360deg); }
+}
+
+/* Sparkle for behavior indicators */
+@keyframes sparkle {
+  0%, 100% { opacity: 1; transform: scale(1) rotate(0deg); }
+  25% { opacity: 0.7; transform: scale(0.8) rotate(10deg); }
+  50% { opacity: 1; transform: scale(1.1) rotate(-5deg); }
+  75% { opacity: 0.8; transform: scale(0.9) rotate(5deg); }
+}
+
+/* Cursor blink for visitor labels */
+@keyframes cursor-blink {
+  0%, 50% { opacity: 1; }
+  51%, 100% { opacity: 0; }
+}
+
+/* Bounce in for tooltips */
+@keyframes bounce-in {
+  0% { transform: scale(0.7); opacity: 0; }
+  60% { transform: scale(1.05); }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+/* Tape wiggle */
+@keyframes tape-wiggle {
+  0%, 100% { transform: rotate(-3deg) translateY(-50%); }
+  50% { transform: rotate(-2deg) translateY(-50%); }
+}
+
+/* === BODY === */
+html, body {
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  font-family: var(--font-body);
+  font-size: 16px;
+  color: var(--ink);
+  background-color: var(--paper);
+  /* Paper texture: subtle noise created with repeating gradient */
+  background-image:
+    repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 28px,
+      var(--ink-faint) 28px,
+      var(--ink-faint) 29px
+    );
+  transition: background-color 0.4s ease, color 0.4s ease;
+}
+
+/* Chalkboard mode has a different texture — no notebook lines, just grain */
+[data-theme="dark"] body {
+  background-image:
+    radial-gradient(ellipse at 30% 20%, rgba(255,255,255,0.02) 0%, transparent 50%),
+    radial-gradient(ellipse at 70% 80%, rgba(255,255,255,0.015) 0%, transparent 50%);
+}
+
+/* === APP LAYOUT === */
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  position: relative;
+}
+
+/* ==========================================================================
+   TOP BAR
+   The header is intentionally minimal — just a hand-drawn line at the bottom
+   separating it from the canvas. The logo uses the display font (Caveat) at
+   large size, making it feel like someone scribbled "MoWo" on a notebook.
+   ========================================================================== */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--space-5);
+  height: 52px;
+  background: var(--paper-alt);
+  border-bottom: 2px solid var(--ink-faint-solid);
+  position: relative;
+  z-index: var(--z-topbar);
+  flex-shrink: 0;
+  /* Hand-drawn border: SVG wavy line */
+  border-bottom-style: solid;
+}
+
+/* The bottom border is made wavy with a pseudo-element SVG */
+.topbar::after {
+  content: '';
+  position: absolute;
+  bottom: -3px;
+  left: 0;
+  right: 0;
+  height: 6px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 6'%3E%3Cpath d='M0 3 Q 5 0, 10 3 T 20 3 T 30 3 T 40 3 T 50 3 T 60 3 T 70 3 T 80 3 T 90 3 T 100 3' stroke='%23A69888' fill='none' stroke-width='1.5'/%3E%3C/svg%3E") repeat-x;
+  opacity: 0.6;
+}
+
+[data-theme="dark"] .topbar::after {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 6'%3E%3Cpath d='M0 3 Q 5 0, 10 3 T 20 3 T 30 3 T 40 3 T 50 3 T 60 3 T 70 3 T 80 3 T 90 3 T 100 3' stroke='%236B6560' fill='none' stroke-width='1.5'/%3E%3C/svg%3E") repeat-x;
+}
+
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.logo {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  cursor: pointer;
+  text-decoration: none;
+  user-select: none;
+}
+
+.logo:hover {
+  animation: wiggle-subtle 0.5s ease-in-out;
+}
+
+.logo-icon {
+  font-size: 22px;
+}
+
+.room-name {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  border: none;
+  background: none;
+  padding: var(--space-1) var(--space-2);
+  border-bottom: 2px dashed var(--ink-faint-solid);
+  outline: none;
+  transition: border-color 0.2s;
+  max-width: 250px;
+}
+
+.room-name:focus {
+  border-bottom-color: var(--crayon-blue);
+  color: var(--ink);
+}
+
+.topbar-center {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+/* Mode toggle: Edit/Visit switch styled as a hand-drawn toggle */
+.mode-toggle {
+  display: flex;
+  background: var(--paper);
+  border: 2px solid var(--ink-soft);
+  border-radius: var(--radius-sketchy-sm);
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.mode-btn {
+  padding: var(--space-1) var(--space-3);
+  font-family: var(--font-body);
+  font-size: 14px;
+  border: none;
+  background: none;
+  color: var(--ink-soft);
+  cursor: pointer;
+  transition: all 0.2s;
+  position: relative;
+}
+
+.mode-btn.active {
+  background: var(--crayon-blue);
+  color: var(--paper);
+}
+
+.mode-btn:hover:not(.active) {
+  background: var(--crayon-blue-soft);
+}
+
+/* Visitor presence: small avatar circles with crayon-colored borders */
+.visitors {
+  display: flex;
+  align-items: center;
+  gap: -4px;
+}
+
+.visitor-avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 2px solid;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+  margin-left: -6px;
+  position: relative;
+  cursor: pointer;
+  transition: transform 0.2s var(--ease-bounce);
+  color: var(--paper);
+}
+
+.visitor-avatar:first-child { margin-left: 0; }
+
+.visitor-avatar:hover {
+  transform: scale(1.15);
+  z-index: 2;
+  animation: wiggle-subtle 0.4s ease;
+}
+
+.visitor-count {
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: var(--ink-soft);
+  margin-left: var(--space-2);
+}
+
+/* User menu button */
+.user-menu-btn {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  background: none;
+  border: 2px solid var(--ink-faint-solid);
+  border-radius: var(--radius-sketchy-sm);
+  font-family: var(--font-body);
+  font-size: 14px;
+  color: var(--ink);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.user-menu-btn:hover {
+  background: var(--paper-deep);
+  animation: wiggle-subtle 0.4s ease;
+}
+
+/* Theme toggle button */
+.theme-toggle {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: 2px solid var(--ink-faint-solid);
+  border-radius: var(--radius-sketchy-sm);
+  font-size: 18px;
+  cursor: pointer;
+  transition: all 0.2s;
+  color: var(--ink);
+}
+
+.theme-toggle:hover {
+  background: var(--paper-deep);
+  animation: wiggle-subtle 0.4s ease;
+}
+
+/* ==========================================================================
+   MAIN CONTENT AREA (Canvas + Toolbar + Panel)
+   ========================================================================== */
+.main-content {
+  flex: 1;
+  display: flex;
+  position: relative;
+  overflow: hidden;
+}
+
+/* ==========================================================================
+   CANVAS AREA
+   The canvas has a dot-grid background, simulating graph paper.
+   In dark mode, dots become subtle chalk marks on the board.
+   ========================================================================== */
+.canvas-area {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+  cursor: crosshair;
+  /* Dot grid background */
+  background-color: var(--paper);
+  background-image: radial-gradient(circle, var(--ink-faint-solid) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+[data-theme="dark"] .canvas-area {
+  background-image: radial-gradient(circle, rgba(200,195,185,0.12) 1px, transparent 1px);
+}
+
+/* Canvas container for drawn content */
+.canvas-content {
+  position: absolute;
+  inset: 0;
+  /* This would be a real <canvas> element in production */
+}
+
+/* ==========================================================================
+   FLOATING TOOLBAR
+   Shaped like a pencil case / art palette. Floats on the left side.
+   The pill shape with sketchy borders makes it feel like a real art tool.
+   ========================================================================== */
+.floating-toolbar {
+  position: absolute;
+  left: var(--space-4);
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: var(--z-toolbar);
+  background: var(--paper);
+  border: 2.5px solid var(--ink-soft);
+  border-radius: 20px;
+  padding: var(--space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  box-shadow: var(--shadow-float);
+  transition: box-shadow 0.2s;
+}
+
+.floating-toolbar:hover {
+  box-shadow: var(--shadow-heavy);
+}
+
+/* Pencil case top decoration */
+.floating-toolbar::before {
+  content: '';
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 24px;
+  height: 8px;
+  background: var(--ink-soft);
+  border-radius: 4px 4px 0 0;
+  /* Looks like a clasp or tab on the pencil case */
+}
+
+.toolbar-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.toolbar-divider {
+  height: 2px;
+  margin: var(--space-1) 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 2'%3E%3Cpath d='M0 1 Q 5 0, 10 1 T 20 1 T 30 1 T 40 1' stroke='%23A69888' fill='none' stroke-width='1'/%3E%3C/svg%3E") repeat-x center;
+}
+
+[data-theme="dark"] .toolbar-divider {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 2'%3E%3Cpath d='M0 1 Q 5 0, 10 1 T 20 1 T 30 1 T 40 1' stroke='%236B6560' fill='none' stroke-width='1'/%3E%3C/svg%3E") repeat-x center;
+}
+
+/* Tool buttons: square-ish with hand-drawn hover states */
+.tool-btn {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  font-size: 20px;
+  cursor: pointer;
+  transition: all 0.15s;
+  position: relative;
+  color: var(--ink-soft);
+}
+
+.tool-btn:hover {
+  background: var(--crayon-blue-soft);
+  border-color: var(--crayon-blue);
+  color: var(--ink);
+  animation: wiggle-subtle 0.4s ease;
+}
+
+.tool-btn.active {
+  background: var(--crayon-blue);
+  color: var(--paper);
+  border-color: var(--crayon-blue);
+  box-shadow: 2px 2px 0 var(--ink-faint-solid);
+}
+
+/* Active tool underline indicator (hand-drawn wavy line) */
+.tool-btn.active::after {
+  content: '';
+  position: absolute;
+  bottom: 2px;
+  left: 6px;
+  right: 6px;
+  height: 3px;
+  background: var(--paper);
+  border-radius: 2px;
+}
+
+/* Tool tooltips */
+.tool-btn[data-tooltip]:hover::before {
+  content: attr(data-tooltip);
+  position: absolute;
+  left: calc(100% + 12px);
+  top: 50%;
+  transform: translateY(-50%);
+  background: var(--paper-deep);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 13px;
+  padding: var(--space-1) var(--space-3);
+  border: 1.5px solid var(--ink-soft);
+  border-radius: var(--radius-sketchy-sm);
+  white-space: nowrap;
+  z-index: var(--z-tooltip);
+  box-shadow: var(--shadow-sketchy);
+  animation: bounce-in 0.2s var(--ease-bounce);
+}
+
+/* Speech bubble arrow for tooltip */
+.tool-btn[data-tooltip]:hover::after {
+  content: '';
+  position: absolute;
+  left: calc(100% + 4px);
+  top: 50%;
+  transform: translateY(-50%);
+  border: 6px solid transparent;
+  border-right-color: var(--ink-soft);
+  z-index: var(--z-tooltip);
+}
+
+/* ==========================================================================
+   COLOR PICKER — CRAYON BOX
+   Colors are displayed as crayon-tip circles. The selected color gets
+   a sketchy ring around it and a slight scale-up.
+   ========================================================================== */
+.color-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: var(--space-1);
+  max-width: 120px;
+  justify-content: center;
+}
+
+.color-dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: all 0.15s var(--ease-bounce);
+  position: relative;
+}
+
+.color-dot:hover {
+  transform: scale(1.25);
+  border-color: var(--ink-soft);
+}
+
+.color-dot.active {
+  transform: scale(1.2);
+  border-color: var(--ink);
+  box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--ink);
+}
+
+/* Width slider styled as a sketchy range */
+.width-control {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1);
+}
+
+.width-label {
+  font-family: var(--font-body);
+  font-size: 11px;
+  color: var(--ink-soft);
+}
+
+.width-slider {
+  -webkit-appearance: none;
+  width: 100%;
+  height: 6px;
+  background: var(--ink-faint-solid);
+  border-radius: 3px;
+  outline: none;
+}
+
+.width-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px;
+  height: 16px;
+  background: var(--crayon-blue);
+  border-radius: 50%;
+  cursor: pointer;
+  border: 2px solid var(--ink);
+  box-shadow: 1px 1px 0 var(--ink-faint-solid);
+}
+
+/* Wiggle toggle checkbox */
+.wiggle-toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1);
+  cursor: pointer;
+  font-size: 12px;
+  color: var(--ink-soft);
+  user-select: none;
+}
+
+.wiggle-toggle input {
+  display: none;
+}
+
+.wiggle-check {
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--ink-soft);
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  transition: all 0.2s;
+  background: var(--paper);
+}
+
+.wiggle-toggle input:checked + .wiggle-check {
+  background: var(--crayon-blue);
+  border-color: var(--crayon-blue);
+  color: var(--paper);
+  animation: wiggle-active 0.6s ease infinite;
+}
+
+/* ==========================================================================
+   SIDE PANEL — NOTEBOOK PAGE
+   Slides in from the right like a notebook page being flipped open.
+   Has ruled-line texture and a tape decoration at the top.
+   ========================================================================== */
+.side-panel {
+  width: 320px;
+  background: var(--paper);
+  border-left: 2.5px solid var(--ink-soft);
+  z-index: var(--z-panel);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  flex-shrink: 0;
+  animation: paper-slide-in 0.35s var(--ease-bounce);
+  /* Notebook ruled lines */
+  background-image: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 27px,
+    var(--ink-faint) 27px,
+    var(--ink-faint) 28px
+  );
+  /* Red margin line like a real notebook */
+  box-shadow: inset 40px 0 0 -38px rgba(212, 79, 79, 0.15);
+}
+
+[data-theme="dark"] .side-panel {
+  background-image: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 27px,
+    rgba(107,101,96,0.2) 27px,
+    rgba(107,101,96,0.2) 28px
+  );
+  box-shadow: inset 40px 0 0 -38px rgba(168, 139, 216, 0.08);
+}
+
+/* Tape decoration at top of panel */
+.side-panel::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%) rotate(-3deg);
+  width: 80px;
+  height: 24px;
+  background: var(--crayon-yellow);
+  opacity: 0.5;
+  border-radius: 2px;
+  z-index: 1;
+  animation: tape-wiggle 3s ease-in-out infinite;
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-5) var(--space-4) var(--space-3);
+  position: relative;
+}
+
+.panel-title {
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.panel-close {
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  font-size: 18px;
+  color: var(--ink-soft);
+  cursor: pointer;
+  border-radius: 50%;
+  transition: all 0.15s;
+}
+
+.panel-close:hover {
+  background: var(--crayon-red);
+  color: var(--paper);
+  animation: wiggle-subtle 0.3s ease;
+}
+
+.panel-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--space-3) var(--space-4);
+}
+
+/* Panel section */
+.panel-section {
+  margin-bottom: var(--space-5);
+}
+
+.panel-section-title {
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: var(--ink-soft);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: var(--space-2);
+  position: relative;
+  display: inline-block;
+}
+
+/* Hand-drawn underline for section titles */
+.panel-section-title::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  right: -10px;
+  height: 3px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 4'%3E%3Cpath d='M0 2 Q 10 0, 20 2 T 40 2 T 60 2 T 80 2 T 100 2' stroke='%234A90D9' fill='none' stroke-width='2' opacity='0.5'/%3E%3C/svg%3E") no-repeat;
+  background-size: 100% 100%;
+}
+
+/* Selected shape info */
+.selected-shape {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  background: var(--crayon-blue-soft);
+  border: 1.5px solid var(--crayon-blue);
+  border-radius: var(--radius-sketchy-sm);
+  margin-bottom: var(--space-3);
+  font-family: var(--font-body);
+}
+
+.selected-shape-icon {
+  font-size: 18px;
+}
+
+/* ==========================================================================
+   BEHAVIOR CARDS
+   Each behavior binding is shown as a small card pinned to the panel.
+   The card has a slight rotation for that hand-tacked-on-corkboard feel.
+   ========================================================================== */
+.behavior-card {
+  background: var(--paper-alt);
+  border: 1.5px solid var(--ink-faint-solid);
+  border-radius: var(--radius-sketchy-sm);
+  padding: var(--space-3);
+  margin-bottom: var(--space-3);
+  position: relative;
+  box-shadow: var(--shadow-sketchy);
+  transition: all 0.2s;
+}
+
+.behavior-card:nth-child(odd) {
+  transform: rotate(-0.5deg);
+}
+
+.behavior-card:nth-child(even) {
+  transform: rotate(0.3deg);
+}
+
+.behavior-card:hover {
+  transform: rotate(0deg) scale(1.01);
+  box-shadow: var(--shadow-heavy);
+}
+
+/* Pin decoration */
+.behavior-card::before {
+  content: '\uD83D\uDCCC';
+  position: absolute;
+  top: -8px;
+  left: 12px;
+  font-size: 14px;
+  transform: rotate(15deg);
+}
+
+.behavior-trigger {
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: var(--space-1);
+}
+
+.behavior-action {
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: var(--ink-soft);
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.behavior-actions {
+  display: flex;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.behavior-action-btn {
+  font-family: var(--font-body);
+  font-size: 12px;
+  padding: 2px var(--space-2);
+  border: 1px solid var(--ink-faint-solid);
+  border-radius: var(--radius-sketchy-sm);
+  background: none;
+  color: var(--ink-soft);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.behavior-action-btn:hover {
+  border-color: var(--crayon-blue);
+  color: var(--crayon-blue);
+  background: var(--crayon-blue-soft);
+}
+
+.behavior-action-btn.delete:hover {
+  border-color: var(--crayon-red);
+  color: var(--crayon-red);
+  background: rgba(217, 79, 79, 0.1);
+}
+
+/* Add behavior button */
+.add-behavior-btn {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  background: none;
+  border: 2px dashed var(--ink-faint-solid);
+  border-radius: var(--radius-sketchy-sm);
+  font-family: var(--font-body);
+  font-size: 14px;
+  color: var(--ink-soft);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.add-behavior-btn:hover {
+  border-color: var(--crayon-blue);
+  color: var(--crayon-blue);
+  background: var(--crayon-blue-soft);
+  animation: wiggle-subtle 0.4s ease;
+}
+
+.add-behavior-btn .plus {
+  font-size: 20px;
+  line-height: 1;
+}
+
+/* Properties grid */
+.props-grid {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-1) var(--space-3);
+  font-family: var(--font-ui);
+  font-size: 13px;
+}
+
+.prop-label {
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+
+.prop-value {
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+/* ==========================================================================
+   DRAWN OBJECTS ON CANVAS (mock shapes for demo)
+   These are positioned absolutely within the canvas to simulate drawn objects.
+   ========================================================================== */
+
+/* A sample drawn "house" */
+.demo-shape {
+  position: absolute;
+  pointer-events: all;
+  cursor: pointer;
+  transition: filter 0.2s;
+}
+
+.demo-shape:hover {
+  filter: brightness(1.05);
+}
+
+.demo-shape.selected {
+  outline: 2px dashed var(--crayon-blue);
+  outline-offset: 4px;
+}
+
+/* Selection handles */
+.demo-shape.selected .handle {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  background: var(--paper);
+  border: 2px solid var(--crayon-blue);
+  border-radius: 2px;
+}
+
+.demo-shape.selected .handle-tl { top: -6px; left: -6px; cursor: nw-resize; }
+.demo-shape.selected .handle-tr { top: -6px; right: -6px; cursor: ne-resize; }
+.demo-shape.selected .handle-bl { bottom: -6px; left: -6px; cursor: sw-resize; }
+.demo-shape.selected .handle-br { bottom: -6px; right: -6px; cursor: se-resize; }
+
+/* Behavior sparkle indicator */
+.sparkle-indicator {
+  position: absolute;
+  top: -10px;
+  right: -10px;
+  font-size: 16px;
+  animation: sparkle 1.5s ease-in-out infinite;
+  pointer-events: none;
+  filter: drop-shadow(0 0 2px rgba(242, 201, 76, 0.5));
+}
+
+/* ==========================================================================
+   PORTAL ELEMENT
+   The portal is the most visually dramatic element — it wiggles intensely,
+   has a purple glow, and shows a blurred preview of the destination room.
+   ========================================================================== */
+.portal-shape {
+  position: absolute;
+  width: 140px;
+  height: 100px;
+  border: 3px solid var(--crayon-purple);
+  border-radius: var(--radius-sketchy-sm);
+  background: linear-gradient(
+    135deg,
+    rgba(139, 111, 192, 0.15) 0%,
+    rgba(139, 111, 192, 0.3) 100%
+  );
+  animation: wiggle-intense 0.8s ease-in-out infinite, portal-glow 2s ease-in-out infinite;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.portal-inner {
+  text-align: center;
+  z-index: 1;
+}
+
+.portal-icon {
+  font-size: 28px;
+  margin-bottom: 4px;
+  filter: drop-shadow(0 0 4px var(--crayon-purple));
+}
+
+.portal-label {
+  font-family: var(--font-display);
+  font-size: 14px;
+  color: var(--crayon-purple);
+  font-weight: 600;
+}
+
+.portal-target {
+  font-family: var(--font-body);
+  font-size: 11px;
+  color: var(--ink-soft);
+  margin-top: 2px;
+}
+
+/* Portal particles (background decoration) */
+.portal-shape::before {
+  content: '';
+  position: absolute;
+  inset: -10px;
+  background:
+    radial-gradient(circle at 20% 30%, var(--crayon-purple) 1px, transparent 1px),
+    radial-gradient(circle at 80% 70%, var(--crayon-purple) 1px, transparent 1px),
+    radial-gradient(circle at 50% 10%, var(--crayon-purple) 0.5px, transparent 0.5px),
+    radial-gradient(circle at 30% 80%, var(--crayon-purple) 0.5px, transparent 0.5px);
+  background-size: 100% 100%;
+  opacity: 0.3;
+  animation: wiggle-active 1.2s ease-in-out infinite reverse;
+}
+
+/* ==========================================================================
+   VISITOR CURSORS ON CANVAS
+   Remote visitors' cursors are shown with a colored arrow and a name label
+   in the hand-drawn style.
+   ========================================================================== */
+.visitor-cursor {
+  position: absolute;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  transition: left 0.1s linear, top 0.1s linear;
+}
+
+.cursor-arrow {
+  font-size: 18px;
+  filter: drop-shadow(1px 1px 0 rgba(0,0,0,0.2));
+}
+
+.cursor-label {
+  font-family: var(--font-body);
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: var(--radius-sketchy-sm);
+  margin-top: -2px;
+  margin-left: 14px;
+  white-space: nowrap;
+  color: var(--paper);
+  box-shadow: 1px 1px 0 rgba(0,0,0,0.15);
+}
+
+/* ==========================================================================
+   STATUS BAR (bottom)
+   ========================================================================== */
+.status-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-1) var(--space-4);
+  height: 32px;
+  background: var(--paper-alt);
+  border-top: 1px solid var(--ink-faint-solid);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  color: var(--ink-soft);
+  z-index: var(--z-topbar);
+  flex-shrink: 0;
+}
+
+.status-left, .status-right {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.zoom-control {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.zoom-btn {
+  width: 22px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: 1px solid var(--ink-faint-solid);
+  border-radius: 4px;
+  font-size: 14px;
+  cursor: pointer;
+  color: var(--ink-soft);
+  transition: all 0.15s;
+}
+
+.zoom-btn:hover {
+  background: var(--paper-deep);
+  color: var(--ink);
+}
+
+.save-status {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.save-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--crayon-green);
+}
+
+/* ==========================================================================
+   TOAST NOTIFICATION
+   ========================================================================== */
+.toast {
+  position: fixed;
+  bottom: 60px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--paper-deep);
+  border: 2px solid var(--ink-soft);
+  border-radius: var(--radius-sketchy-sm);
+  padding: var(--space-2) var(--space-5);
+  font-family: var(--font-body);
+  font-size: 15px;
+  color: var(--ink);
+  box-shadow: var(--shadow-float);
+  z-index: var(--z-toast);
+  animation: toast-in 0.3s var(--ease-bounce);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.toast.visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* ==========================================================================
+   LOADING SPINNER (doodle style)
+   ========================================================================== */
+.doodle-loader {
+  display: inline-block;
+}
+
+.doodle-loader svg {
+  width: 40px;
+  height: 40px;
+}
+
+.doodle-loader circle {
+  fill: none;
+  stroke: var(--crayon-blue);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 157;
+  animation: doodle-spin 1.5s ease-in-out infinite;
+  transform-origin: center;
+}
+
+/* ==========================================================================
+   DEMO SVG SHAPES (drawn objects on canvas)
+   These approximate what the actual canvas engine would render.
+   Using inline SVGs with "hand-drawn" paths.
+   ========================================================================== */
+
+/* SVG wiggle filter (applied to drawn shapes) */
+.wiggle-shape {
+  animation: wiggle-active 0.7s ease-in-out infinite;
+}
+
+/* Focus styles (accessibility) */
+:focus-visible {
+  outline: 3px dashed var(--crayon-blue);
+  outline-offset: 3px;
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  /* Keep portal glow but static */
+  .portal-shape {
+    box-shadow: 0 0 12px var(--crayon-purple), var(--shadow-sketchy);
+  }
+}
+
+/* Hidden but accessible */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Scrollbar styling */
+.panel-content::-webkit-scrollbar {
+  width: 6px;
+}
+
+.panel-content::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.panel-content::-webkit-scrollbar-thumb {
+  background: var(--ink-faint-solid);
+  border-radius: 3px;
+}
+
+.panel-content::-webkit-scrollbar-thumb:hover {
+  background: var(--ink-soft);
+}
+</style>
+</head>
+<body>
+
+<!-- SVG Filters for hand-drawn effects (hidden, referenced by CSS) -->
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <!-- Sketchy displacement filter: makes edges slightly wobbly -->
+    <filter id="sketchy-filter">
+      <feTurbulence type="turbulence" baseFrequency="0.02" numOctaves="3" result="noise" seed="2"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.5"/>
+    </filter>
+    <!-- Pencil texture filter -->
+    <filter id="pencil-texture">
+      <feTurbulence type="fractalNoise" baseFrequency="0.6" numOctaves="4" result="noise"/>
+      <feComposite in="SourceGraphic" in2="noise" operator="in"/>
+    </filter>
+  </defs>
+</svg>
+
+<div class="app">
+
+  <!-- ===== TOP BAR ===== -->
+  <header class="topbar" role="banner">
+    <div class="topbar-left">
+      <a class="logo" href="#" aria-label="MoWo Home">
+        <span class="logo-icon" aria-hidden="true">&#9998;</span>
+        <span>MoWo</span>
+      </a>
+      <input
+        type="text"
+        class="room-name"
+        value="My Cozy Room"
+        aria-label="Room name"
+        spellcheck="false"
+      />
+    </div>
+
+    <div class="topbar-center">
+      <div class="mode-toggle" role="radiogroup" aria-label="Room mode">
+        <button class="mode-btn active" role="radio" aria-checked="true" data-mode="edit">Edit</button>
+        <button class="mode-btn" role="radio" aria-checked="false" data-mode="visit">Visit</button>
+      </div>
+    </div>
+
+    <div class="topbar-right">
+      <!-- Visitor avatars -->
+      <div class="visitors" aria-label="Online visitors">
+        <div class="visitor-avatar" style="background: var(--crayon-pink); border-color: var(--crayon-pink);" title="Alice">A</div>
+        <div class="visitor-avatar" style="background: var(--crayon-teal); border-color: var(--crayon-teal);" title="Bob">B</div>
+        <div class="visitor-avatar" style="background: var(--crayon-orange); border-color: var(--crayon-orange);" title="Charlie">C</div>
+        <span class="visitor-count">3 visitors</span>
+      </div>
+
+      <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode" title="Toggle theme">
+        <span id="themeIcon">&#127769;</span>
+      </button>
+
+      <button class="user-menu-btn">
+        <span>&#128100;</span>
+        <span>@doodler</span>
+        <span style="font-size:10px">&#9660;</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ===== MAIN CONTENT ===== -->
+  <main class="main-content">
+
+    <!-- ===== CANVAS AREA ===== -->
+    <div class="canvas-area" role="application" aria-roledescription="drawing canvas" aria-label="Room canvas">
+
+      <!-- Demo drawn shapes (would be actual <canvas> in production) -->
+
+      <!-- Shape 1: A hand-drawn house -->
+      <div class="demo-shape selected wiggle-shape" style="left: 180px; top: 120px;" id="houseShape">
+        <svg width="120" height="110" viewBox="0 0 120 110" fill="none" style="overflow:visible">
+          <!-- House body (sketchy rectangle) -->
+          <path d="M15 50 L15 100 Q16 103 20 103 L100 103 Q103 102 103 99 L103 50"
+                stroke="var(--crayon-orange)" stroke-width="3" stroke-linecap="round" fill="rgba(232,135,60,0.1)"
+                style="stroke-dasharray: 300; stroke-dashoffset: 0;"/>
+          <!-- Roof (triangle) -->
+          <path d="M8 55 L60 8 L112 55"
+                stroke="var(--crayon-red)" stroke-width="3" stroke-linecap="round" fill="rgba(217,79,79,0.08)"/>
+          <!-- Door -->
+          <path d="M48 103 L48 72 Q48 69 51 69 L69 69 Q72 69 72 72 L72 103"
+                stroke="var(--crayon-blue)" stroke-width="2.5" stroke-linecap="round" fill="rgba(74,144,217,0.1)"/>
+          <!-- Window -->
+          <rect x="78" y="62" width="18" height="18" rx="2"
+                stroke="var(--crayon-blue)" stroke-width="2" fill="rgba(74,144,217,0.08)"/>
+          <line x1="87" y1="62" x2="87" y2="80" stroke="var(--crayon-blue)" stroke-width="1.5"/>
+          <line x1="78" y1="71" x2="96" y2="71" stroke="var(--crayon-blue)" stroke-width="1.5"/>
+        </svg>
+        <!-- Behavior sparkle indicator -->
+        <span class="sparkle-indicator" aria-label="Has behaviors">&#10024;</span>
+        <!-- Selection handles -->
+        <div class="handle handle-tl"></div>
+        <div class="handle handle-tr"></div>
+        <div class="handle handle-bl"></div>
+        <div class="handle handle-br"></div>
+      </div>
+
+      <!-- Shape 2: A wiggly tree -->
+      <div class="demo-shape wiggle-shape" style="left: 380px; top: 100px; animation-delay: -0.2s;">
+        <svg width="80" height="120" viewBox="0 0 80 120" fill="none" style="overflow:visible">
+          <!-- Trunk -->
+          <path d="M37 120 L37 65 Q38 63 40 62 L43 62 Q45 63 43 65 L43 120"
+                stroke="#8B6530" stroke-width="2.5" fill="rgba(139,101,48,0.15)"/>
+          <!-- Canopy (organic blob) -->
+          <path d="M40 10 Q65 5 68 30 Q72 48 55 55 Q60 65 45 68 Q30 72 22 58 Q10 50 15 35 Q18 15 40 10 Z"
+                stroke="var(--crayon-green)" stroke-width="2.5" fill="rgba(91,174,124,0.15)"/>
+        </svg>
+      </div>
+
+      <!-- Shape 3: A sun -->
+      <div class="demo-shape wiggle-shape" style="left: 500px; top: 40px; animation-delay: -0.4s;">
+        <svg width="70" height="70" viewBox="0 0 70 70" fill="none" style="overflow:visible">
+          <circle cx="35" cy="35" r="18" stroke="var(--crayon-yellow)" stroke-width="3" fill="rgba(242,201,76,0.2)"/>
+          <!-- Rays -->
+          <line x1="35" y1="5" x2="35" y2="12" stroke="var(--crayon-yellow)" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="35" y1="58" x2="35" y2="65" stroke="var(--crayon-yellow)" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="5" y1="35" x2="12" y2="35" stroke="var(--crayon-yellow)" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="58" y1="35" x2="65" y2="35" stroke="var(--crayon-yellow)" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="13" y1="13" x2="18" y2="18" stroke="var(--crayon-yellow)" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="52" y1="52" x2="57" y2="57" stroke="var(--crayon-yellow)" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="57" y1="13" x2="52" y2="18" stroke="var(--crayon-yellow)" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="13" y1="57" x2="18" y2="52" stroke="var(--crayon-yellow)" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+        <span class="sparkle-indicator" aria-label="Has behaviors" style="right:-14px; top:-14px">&#10024;</span>
+      </div>
+
+      <!-- Shape 4: A cat -->
+      <div class="demo-shape wiggle-shape" style="left: 320px; top: 260px; animation-delay: -0.6s;">
+        <svg width="90" height="80" viewBox="0 0 90 80" fill="none" style="overflow:visible">
+          <!-- Body -->
+          <ellipse cx="45" cy="55" rx="30" ry="20" stroke="var(--ink-soft)" stroke-width="2.5" fill="rgba(107,94,84,0.08)"/>
+          <!-- Head -->
+          <circle cx="45" cy="28" r="16" stroke="var(--ink-soft)" stroke-width="2.5" fill="rgba(107,94,84,0.06)"/>
+          <!-- Ears -->
+          <path d="M33 16 L28 2 L38 12" stroke="var(--ink-soft)" stroke-width="2" stroke-linecap="round" fill="rgba(224,107,141,0.15)"/>
+          <path d="M57 16 L62 2 L52 12" stroke="var(--ink-soft)" stroke-width="2" stroke-linecap="round" fill="rgba(224,107,141,0.15)"/>
+          <!-- Eyes -->
+          <circle cx="39" cy="26" r="2.5" fill="var(--ink-soft)"/>
+          <circle cx="51" cy="26" r="2.5" fill="var(--ink-soft)"/>
+          <!-- Nose -->
+          <path d="M43 31 L45 33 L47 31" stroke="var(--crayon-pink)" stroke-width="1.5" stroke-linecap="round"/>
+          <!-- Whiskers -->
+          <line x1="25" y1="30" x2="36" y2="31" stroke="var(--ink-soft)" stroke-width="1" opacity="0.5"/>
+          <line x1="24" y1="34" x2="36" y2="33" stroke="var(--ink-soft)" stroke-width="1" opacity="0.5"/>
+          <line x1="54" y1="31" x2="65" y2="30" stroke="var(--ink-soft)" stroke-width="1" opacity="0.5"/>
+          <line x1="54" y1="33" x2="66" y2="34" stroke="var(--ink-soft)" stroke-width="1" opacity="0.5"/>
+          <!-- Tail -->
+          <path d="M75 50 Q85 40 80 25" stroke="var(--ink-soft)" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+        </svg>
+      </div>
+
+      <!-- Shape 5: Some flowers -->
+      <div class="demo-shape wiggle-shape" style="left: 140px; top: 290px; animation-delay: -0.3s;">
+        <svg width="60" height="60" viewBox="0 0 60 60" fill="none" style="overflow:visible">
+          <!-- Stem -->
+          <path d="M30 55 Q28 40 30 25" stroke="var(--crayon-green)" stroke-width="2" stroke-linecap="round"/>
+          <!-- Leaf -->
+          <path d="M30 40 Q38 35 42 40 Q38 45 30 40" stroke="var(--crayon-green)" stroke-width="1.5" fill="rgba(91,174,124,0.2)"/>
+          <!-- Petals -->
+          <circle cx="30" cy="18" r="6" stroke="var(--crayon-pink)" stroke-width="2" fill="rgba(224,107,141,0.15)"/>
+          <circle cx="22" cy="22" r="6" stroke="var(--crayon-pink)" stroke-width="2" fill="rgba(224,107,141,0.15)"/>
+          <circle cx="38" cy="22" r="6" stroke="var(--crayon-pink)" stroke-width="2" fill="rgba(224,107,141,0.15)"/>
+          <circle cx="24" cy="12" r="6" stroke="var(--crayon-pink)" stroke-width="2" fill="rgba(224,107,141,0.15)"/>
+          <circle cx="36" cy="12" r="6" stroke="var(--crayon-pink)" stroke-width="2" fill="rgba(224,107,141,0.15)"/>
+          <!-- Center -->
+          <circle cx="30" cy="17" r="4" fill="var(--crayon-yellow)"/>
+        </svg>
+      </div>
+
+      <!-- Shape 6: A hand-drawn star -->
+      <div class="demo-shape wiggle-shape" style="left: 540px; top: 220px; animation-delay: -0.5s;">
+        <svg width="60" height="60" viewBox="0 0 60 60" fill="none">
+          <path d="M30 5 L36 22 L55 22 L40 33 L46 50 L30 40 L14 50 L20 33 L5 22 L24 22 Z"
+                stroke="var(--crayon-yellow)" stroke-width="2.5" stroke-linejoin="round" fill="rgba(242,201,76,0.2)"/>
+        </svg>
+      </div>
+
+      <!-- Shape 7: A text label -->
+      <div class="demo-shape" style="left: 160px; top: 60px; font-family: var(--font-display); font-size: 26px; color: var(--crayon-blue); transform: rotate(-3deg);">
+        Welcome Home!
+      </div>
+
+      <!-- ===== PORTAL ===== -->
+      <div class="portal-shape" style="right: 100px; bottom: 80px; position: absolute;">
+        <div class="portal-inner">
+          <div class="portal-icon">&#128682;</div>
+          <div class="portal-label">Portal</div>
+          <div class="portal-target">@alice's garden</div>
+        </div>
+      </div>
+
+      <!-- ===== VISITOR CURSORS ===== -->
+      <div class="visitor-cursor" style="left: 420px; top: 180px;">
+        <span class="cursor-arrow" style="color: var(--crayon-pink);">&#10148;</span>
+        <span class="cursor-label" style="background: var(--crayon-pink);">Alice</span>
+      </div>
+      <div class="visitor-cursor" style="left: 280px; top: 320px;">
+        <span class="cursor-arrow" style="color: var(--crayon-teal);">&#10148;</span>
+        <span class="cursor-label" style="background: var(--crayon-teal);">Bob</span>
+      </div>
+
+      <!-- ===== FLOATING TOOLBAR ===== -->
+      <nav class="floating-toolbar" role="toolbar" aria-label="Drawing tools">
+
+        <div class="toolbar-section">
+          <button class="tool-btn" data-tooltip="Select (V)" aria-label="Select tool" data-tool="select">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <path d="M4 2 L4 16 L8 12 L13 18"/>
+              <path d="M4 2 L14 9 L8 12"/>
+            </svg>
+          </button>
+          <button class="tool-btn active" data-tooltip="Pencil (P)" aria-label="Pencil tool" data-tool="pencil">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2 L18 6 L7 17 L2 18 L3 13 Z"/>
+              <path d="M12 4 L16 8"/>
+            </svg>
+          </button>
+          <button class="tool-btn" data-tooltip="Rectangle (R)" aria-label="Rectangle tool" data-tool="rect">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <rect x="2" y="4" width="16" height="12" rx="1"/>
+            </svg>
+          </button>
+          <button class="tool-btn" data-tooltip="Ellipse (O)" aria-label="Ellipse tool" data-tool="ellipse">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2">
+              <ellipse cx="10" cy="10" rx="8" ry="6"/>
+            </svg>
+          </button>
+          <button class="tool-btn" data-tooltip="Eraser (E)" aria-label="Eraser tool" data-tool="eraser">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M16 8 L8 16 L3 16 L2 15 L8 9 L16 1 L19 4 Z"/>
+              <path d="M8 9 L15 2"/>
+            </svg>
+          </button>
+          <button class="tool-btn" data-tooltip="Text (T)" aria-label="Text tool" data-tool="text">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <path d="M4 4 L16 4"/>
+              <path d="M10 4 L10 18"/>
+              <path d="M7 18 L13 18"/>
+            </svg>
+          </button>
+          <button class="tool-btn" data-tooltip="Portal" aria-label="Portal tool" data-tool="portal" style="color: var(--crayon-purple);">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <path d="M6 2 Q2 2 2 6 L2 14 Q2 18 6 18 L14 18 Q18 18 18 14 L18 6 Q18 2 14 2 Z"/>
+              <path d="M7 8 L10 5 L13 8" stroke-width="1.5"/>
+              <path d="M10 5 L10 14" stroke-width="1.5"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="toolbar-divider"></div>
+
+        <!-- Color picker: crayon box -->
+        <div class="toolbar-section">
+          <div class="color-picker" role="radiogroup" aria-label="Stroke color">
+            <div class="color-dot active" style="background: #2D2926" data-color="#2D2926" role="radio" aria-checked="true" aria-label="Black" tabindex="0"></div>
+            <div class="color-dot" style="background: #D94F4F" data-color="#D94F4F" role="radio" aria-checked="false" aria-label="Red" tabindex="0"></div>
+            <div class="color-dot" style="background: #E8873C" data-color="#E8873C" role="radio" aria-checked="false" aria-label="Orange" tabindex="0"></div>
+            <div class="color-dot" style="background: #F2C94C" data-color="#F2C94C" role="radio" aria-checked="false" aria-label="Yellow" tabindex="0"></div>
+            <div class="color-dot" style="background: #5BAE7C" data-color="#5BAE7C" role="radio" aria-checked="false" aria-label="Green" tabindex="0"></div>
+            <div class="color-dot" style="background: #4A90D9" data-color="#4A90D9" role="radio" aria-checked="false" aria-label="Blue" tabindex="0"></div>
+            <div class="color-dot" style="background: #8B6FC0" data-color="#8B6FC0" role="radio" aria-checked="false" aria-label="Purple" tabindex="0"></div>
+            <div class="color-dot" style="background: #E06B8D" data-color="#E06B8D" role="radio" aria-checked="false" aria-label="Pink" tabindex="0"></div>
+            <div class="color-dot" style="background: #A69888" data-color="#A69888" role="radio" aria-checked="false" aria-label="Gray" tabindex="0"></div>
+            <div class="color-dot" style="background: #FFF8F0; border-color: #A69888;" data-color="#FFF8F0" role="radio" aria-checked="false" aria-label="White" tabindex="0"></div>
+          </div>
+        </div>
+
+        <div class="toolbar-divider"></div>
+
+        <!-- Width slider -->
+        <div class="toolbar-section">
+          <div class="width-control">
+            <span class="width-label">Width</span>
+            <input type="range" class="width-slider" min="1" max="12" value="3" aria-label="Stroke width"/>
+          </div>
+        </div>
+
+        <div class="toolbar-divider"></div>
+
+        <!-- Wiggle toggle -->
+        <div class="toolbar-section">
+          <label class="wiggle-toggle">
+            <input type="checkbox" checked/>
+            <span class="wiggle-check" aria-hidden="true">&#10003;</span>
+            <span>Wiggle</span>
+          </label>
+        </div>
+      </nav>
+
+    </div>
+
+    <!-- ===== SIDE PANEL (Behavior Editor) ===== -->
+    <aside class="side-panel" role="complementary" aria-label="Behavior editor">
+      <div class="panel-header">
+        <h2 class="panel-title">&#9889; Behaviors</h2>
+        <button class="panel-close" aria-label="Close panel" id="panelClose">&times;</button>
+      </div>
+
+      <div class="panel-content">
+
+        <!-- Selected shape info -->
+        <div class="selected-shape">
+          <span class="selected-shape-icon">&#127968;</span>
+          <span>House Shape</span>
+        </div>
+
+        <!-- Behaviors section -->
+        <div class="panel-section">
+          <h3 class="panel-section-title">Bound Behaviors</h3>
+
+          <!-- Behavior card 1 -->
+          <div class="behavior-card">
+            <div class="behavior-trigger">onClick &rarr; playSound</div>
+            <div class="behavior-action">&#128266; doorbell.mp3</div>
+            <div class="behavior-actions">
+              <button class="behavior-action-btn">Edit</button>
+              <button class="behavior-action-btn delete">Delete</button>
+            </div>
+          </div>
+
+          <!-- Behavior card 2 -->
+          <div class="behavior-card">
+            <div class="behavior-trigger">onHover &rarr; showText</div>
+            <div class="behavior-action">&#128172; "Come on in!"</div>
+            <div class="behavior-actions">
+              <button class="behavior-action-btn">Edit</button>
+              <button class="behavior-action-btn delete">Delete</button>
+            </div>
+          </div>
+
+          <!-- Add behavior button -->
+          <button class="add-behavior-btn" id="addBehaviorBtn">
+            <span class="plus">+</span>
+            <span>Add Behavior</span>
+          </button>
+        </div>
+
+        <!-- Properties section -->
+        <div class="panel-section">
+          <h3 class="panel-section-title">Properties</h3>
+          <div class="props-grid">
+            <span class="prop-label">x:</span>
+            <span class="prop-value">180</span>
+            <span class="prop-label">y:</span>
+            <span class="prop-value">120</span>
+            <span class="prop-label">w:</span>
+            <span class="prop-value">120</span>
+            <span class="prop-label">h:</span>
+            <span class="prop-value">110</span>
+            <span class="prop-label">rot:</span>
+            <span class="prop-value">0&deg;</span>
+            <span class="prop-label">z:</span>
+            <span class="prop-value">3</span>
+          </div>
+        </div>
+
+        <!-- Wiggle section -->
+        <div class="panel-section">
+          <h3 class="panel-section-title">Animation</h3>
+          <label class="wiggle-toggle" style="font-size:14px;">
+            <input type="checkbox" checked/>
+            <span class="wiggle-check">&#10003;</span>
+            <span>Enable wiggle</span>
+          </label>
+        </div>
+
+        <!-- Loading spinner demo -->
+        <div class="panel-section" style="text-align:center; padding-top: var(--space-4);">
+          <h3 class="panel-section-title">Loading State</h3>
+          <div class="doodle-loader" aria-label="Loading">
+            <svg viewBox="0 0 50 50">
+              <circle cx="25" cy="25" r="20"/>
+            </svg>
+          </div>
+        </div>
+
+      </div>
+    </aside>
+
+  </main>
+
+  <!-- ===== STATUS BAR ===== -->
+  <footer class="status-bar" role="contentinfo">
+    <div class="status-left">
+      <div class="zoom-control">
+        <button class="zoom-btn" aria-label="Zoom out" id="zoomOut">&minus;</button>
+        <span id="zoomLevel">100%</span>
+        <button class="zoom-btn" aria-label="Zoom in" id="zoomIn">+</button>
+      </div>
+      <span>x: 180, y: 120</span>
+    </div>
+    <div class="status-right">
+      <span class="save-status">
+        <span class="save-dot"></span>
+        Saved
+      </span>
+      <span>6 shapes</span>
+    </div>
+  </footer>
+
+  <!-- ===== TOAST ===== -->
+  <div class="toast" id="toast">
+    <span id="toastIcon">&#10004;</span>
+    <span id="toastMsg">Room published!</span>
+  </div>
+
+</div>
+
+<script>
+/* ==========================================================================
+   INTERACTIVITY
+   This script handles:
+   1. Dark/light theme toggle (chalkboard vs notebook paper)
+   2. Tool selection in toolbar
+   3. Color picker selection
+   4. Mode toggle (edit/visit)
+   5. Toast notifications
+   6. Zoom controls
+   7. Animated visitor cursor movement (demo)
+   ========================================================================== */
+
+(function() {
+  'use strict';
+
+  // --- Theme Toggle ---
+  const themeToggle = document.getElementById('themeToggle');
+  const themeIcon = document.getElementById('themeIcon');
+  const html = document.documentElement;
+
+  themeToggle.addEventListener('click', function() {
+    const isDark = html.getAttribute('data-theme') === 'dark';
+    html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+    // Moon for light mode, sun for dark mode
+    themeIcon.textContent = isDark ? '\uD83C\uDF19' : '\u2600\uFE0F';
+    showToast(isDark ? '\uD83C\uDF19 Notebook mode' : '\uD83C\uDF11 Chalkboard mode');
+  });
+
+  // --- Tool Selection ---
+  const toolBtns = document.querySelectorAll('.tool-btn[data-tool]');
+  toolBtns.forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      toolBtns.forEach(function(b) { b.classList.remove('active'); });
+      btn.classList.add('active');
+      showToast('\u270F\uFE0F ' + btn.getAttribute('data-tooltip'));
+    });
+  });
+
+  // --- Color Picker ---
+  const colorDots = document.querySelectorAll('.color-dot');
+  colorDots.forEach(function(dot) {
+    dot.addEventListener('click', function() {
+      colorDots.forEach(function(d) {
+        d.classList.remove('active');
+        d.setAttribute('aria-checked', 'false');
+      });
+      dot.classList.add('active');
+      dot.setAttribute('aria-checked', 'true');
+    });
+  });
+
+  // --- Mode Toggle ---
+  const modeBtns = document.querySelectorAll('.mode-btn');
+  modeBtns.forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      modeBtns.forEach(function(b) {
+        b.classList.remove('active');
+        b.setAttribute('aria-checked', 'false');
+      });
+      btn.classList.add('active');
+      btn.setAttribute('aria-checked', 'true');
+      showToast(btn.dataset.mode === 'edit' ? '\u270F\uFE0F Edit mode' : '\uD83D\uDC41\uFE0F Visit mode');
+    });
+  });
+
+  // --- Toast System ---
+  var toastTimer = null;
+  function showToast(message, icon) {
+    var toast = document.getElementById('toast');
+    var toastMsg = document.getElementById('toastMsg');
+    var toastIcon = document.getElementById('toastIcon');
+    toastMsg.textContent = message;
+    toastIcon.textContent = icon || '';
+    toast.classList.add('visible');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function() {
+      toast.classList.remove('visible');
+    }, 2000);
+  }
+
+  // --- Zoom Controls ---
+  var zoomLevel = 100;
+  var zoomDisplay = document.getElementById('zoomLevel');
+  document.getElementById('zoomIn').addEventListener('click', function() {
+    if (zoomLevel < 500) {
+      zoomLevel += 25;
+      zoomDisplay.textContent = zoomLevel + '%';
+    }
+  });
+  document.getElementById('zoomOut').addEventListener('click', function() {
+    if (zoomLevel > 25) {
+      zoomLevel -= 25;
+      zoomDisplay.textContent = zoomLevel + '%';
+    }
+  });
+
+  // --- Panel Close (toggle) ---
+  var panel = document.querySelector('.side-panel');
+  var panelVisible = true;
+  document.getElementById('panelClose').addEventListener('click', function() {
+    if (panelVisible) {
+      panel.style.transform = 'translateX(100%)';
+      panel.style.transition = 'transform 0.3s ease';
+      panelVisible = false;
+    }
+  });
+
+  // --- Add Behavior Button ---
+  document.getElementById('addBehaviorBtn').addEventListener('click', function() {
+    showToast('\u26A1 New behavior: choose a trigger...');
+  });
+
+  // --- Animated Visitor Cursors ---
+  // Simulate cursor movement for demo purposes
+  var cursors = document.querySelectorAll('.visitor-cursor');
+  function animateCursor(cursor, baseX, baseY, rangeX, rangeY) {
+    function move() {
+      var x = baseX + Math.sin(Date.now() / 2000 + rangeX) * 60 + Math.cos(Date.now() / 3100) * 30;
+      var y = baseY + Math.cos(Date.now() / 2500 + rangeY) * 40 + Math.sin(Date.now() / 1800) * 20;
+      cursor.style.left = x + 'px';
+      cursor.style.top = y + 'px';
+      requestAnimationFrame(move);
+    }
+    move();
+  }
+  if (cursors.length >= 2) {
+    animateCursor(cursors[0], 400, 170, 1, 2);
+    animateCursor(cursors[1], 260, 300, 3, 1);
+  }
+
+  // --- Canvas Click (select/deselect shapes) ---
+  var shapes = document.querySelectorAll('.demo-shape');
+  document.querySelector('.canvas-area').addEventListener('click', function(e) {
+    // Only deselect if clicking canvas background, not a shape
+    if (e.target.closest('.demo-shape') || e.target.closest('.floating-toolbar') || e.target.closest('.portal-shape')) return;
+    shapes.forEach(function(s) { s.classList.remove('selected'); });
+  });
+  shapes.forEach(function(shape) {
+    shape.addEventListener('click', function(e) {
+      e.stopPropagation();
+      shapes.forEach(function(s) { s.classList.remove('selected'); });
+      shape.classList.add('selected');
+    });
+  });
+
+  // --- Keyboard shortcuts ---
+  document.addEventListener('keydown', function(e) {
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+    var toolMap = {
+      'v': 'select', 'p': 'pencil', 'r': 'rect', 'o': 'ellipse',
+      'e': 'eraser', 't': 'text'
+    };
+    var tool = toolMap[e.key.toLowerCase()];
+    if (tool) {
+      toolBtns.forEach(function(b) { b.classList.remove('active'); });
+      var target = document.querySelector('[data-tool="' + tool + '"]');
+      if (target) {
+        target.classList.add('active');
+        showToast('\u270F\uFE0F ' + target.getAttribute('data-tooltip'));
+      }
+    }
+  });
+
+})();
+</script>
+
+</body>
+</html>

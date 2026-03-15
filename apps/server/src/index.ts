@@ -1,0 +1,38 @@
+import Fastify from 'fastify';
+import cookie from '@fastify/cookie';
+import cors from '@fastify/cors';
+import { sessionMiddleware, csrfMiddleware } from './auth/middleware.js';
+import { authRoutes } from './auth/routes.js';
+
+const app = Fastify({
+  logger: {
+    level: process.env.LOG_LEVEL ?? 'info',
+  },
+});
+
+await app.register(cors, {
+  origin: process.env.CORS_ORIGIN ?? 'http://localhost:3000',
+  credentials: true,
+});
+
+await app.register(cookie);
+
+// Auth middleware (order matters: session first, then CSRF)
+await sessionMiddleware(app);
+await csrfMiddleware(app);
+
+// Routes
+app.get('/v1/health', () => ({ status: 'ok' }));
+await authRoutes(app);
+
+const port = Number(process.env.PORT ?? 4000);
+const host = process.env.HOST ?? '0.0.0.0';
+
+try {
+  await app.listen({ port, host });
+} catch (err) {
+  app.log.error(err);
+  process.exit(1);
+}
+
+export { app };
