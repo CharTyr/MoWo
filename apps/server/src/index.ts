@@ -3,6 +3,7 @@ import cookie from '@fastify/cookie';
 import cors from '@fastify/cors';
 import { sessionMiddleware, csrfMiddleware } from './auth/middleware.js';
 import { authRoutes } from './auth/routes.js';
+import { roomRoutes } from './rooms/routes.js';
 
 const app = Fastify({
   logger: {
@@ -24,6 +25,7 @@ await csrfMiddleware(app);
 // Routes
 app.get('/v1/health', () => ({ status: 'ok' }));
 await authRoutes(app);
+await roomRoutes(app);
 
 const port = Number(process.env.PORT ?? 4000);
 const host = process.env.HOST ?? '0.0.0.0';

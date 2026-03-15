@@ -28,11 +28,11 @@
 
 ## Phase 3: Room Draft CRUD Backend
 
-- [ ] 3.1 Implement RoomSnapshotV1 Zod schema with structural quotas: maxShapes=500, maxBehaviors=200, maxPortals=50, maxTotalPoints=100000, maxAssetRefs=100 (beyond 2MB total limit)
-- [ ] 3.2 Implement GET /v1/rooms/by-handle/:handle: published room lookup by user handle, return { room, presenceSummary: { visitorCount, isOwnerOnline } }
-- [ ] 3.3 Implement GET /v1/rooms/:roomId: published (public/auth check) or draft (owner-only), ETag header for caching, gzip response for >100KB
-- [ ] 3.4 Implement PATCH /v1/rooms/:roomId/metadata: title (1-80 chars), description (0-500 chars), backgroundColor (hex), isPublic (bool), guestInteractionsEnabled (bool, default true)
-- [ ] 3.5 Implement PUT /v1/rooms/:roomId/draft: CAS update (WHERE room_id=? AND draft_revision=?), Douglas-Peucker simplification (epsilon=1.5, max 2000 pts/shape), 2MB size limit, referential integrity validation (behavior.shapeId, portal.shapeId, toggleVisibility.targetShapeId, playSound.assetId all must exist), MUST return canonical snapshot + newRevision in response
+- [x] 3.1 Implement RoomSnapshotV1 Zod schema with structural quotas: maxShapes=500, maxBehaviors=200, maxPortals=50, maxTotalPoints=100000, maxAssetRefs=100 (beyond 2MB total limit)
+- [x] 3.2 Implement GET /v1/rooms/by-handle/:handle: published room lookup by user handle, return { room, presenceSummary: { visitorCount, isOwnerOnline } }
+- [x] 3.3 Implement GET /v1/rooms/:roomId: published (public/auth check) or draft (owner-only), ETag header for caching, gzip response for >100KB
+- [x] 3.4 Implement PATCH /v1/rooms/:roomId/metadata: title (1-80 chars), description (0-500 chars), backgroundColor (hex), isPublic (bool), guestInteractionsEnabled (bool, default true)
+- [x] 3.5 Implement PUT /v1/rooms/:roomId/draft: CAS update (WHERE room_id=? AND draft_revision=?), Douglas-Peucker simplification (epsilon=1.5, max 2000 pts/shape), 2MB size limit, referential integrity validation (behavior.shapeId, portal.shapeId, toggleVisibility.targetShapeId, playSound.assetId all must exist), MUST return canonical snapshot + newRevision in response
 - [ ] 3.6 Write room draft tests: CAS concurrent save (only one wins), 409 returns server snapshot + currentRevision, structural quota enforcement, referential integrity rejection
 
 ## Phase 4: Asset Management Backend
