@@ -54,10 +54,10 @@
 
 ## Phase 6: Avatar CRUD Backend
 
-- [ ] 6.1 Add `avatar_json JSONB` column to users table (migration), default: `{ strokes: [], frameSize: { width: 64, height: 64 } }`
-- [ ] 6.2 Implement PUT /v1/users/me/avatar: validate AvatarV1 schema (max 20 strokes, max 500 pts/stroke, frame 64×64, strokeWidth 1-6), server-side wiggle frame generation (3 frames per stroke), 50KB limit on input payload (pre-wiggle), store with wiggle frames
-- [ ] 6.3 Implement GET /v1/users/:userId/avatar: return avatar data with pre-computed wiggle frames
-- [ ] 6.4 Implement GET /v1/users/me: return user profile including avatar, handle, displayName
+- [x] 6.1 Add `avatar_json JSONB` column to users table (migration), default: `{ strokes: [], frameSize: { width: 64, height: 64 } }`
+- [x] 6.2 Implement PUT /v1/users/me/avatar: validate AvatarV1 schema (max 20 strokes, max 500 pts/stroke, frame 64×64, strokeWidth 1-6), server-side wiggle frame generation (3 frames per stroke), 50KB limit on input payload (pre-wiggle), store with wiggle frames
+- [x] 6.3 Implement GET /v1/users/:userId/avatar: return avatar data with pre-computed wiggle frames
+- [x] 6.4 Implement GET /v1/users/me: return user profile including avatar, handle, displayName
 - [ ] 6.5 Write avatar system tests: save/load, frame size enforcement, stroke limits, wiggle frame count=3, payload size limit, color whitelist validation
 
 ## Phase 7: Avatar Bitmap Cache (depends: Phase 4 S3)

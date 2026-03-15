@@ -5,6 +5,7 @@ import { sessionMiddleware, csrfMiddleware } from './auth/middleware.js';
 import { authRoutes } from './auth/routes.js';
 import { roomRoutes } from './rooms/routes.js';
 import { assetRoutes } from './assets/routes.js';
+import { avatarRoutes } from './avatar/routes.js';
 import { setupWebSocket } from './ws/handler.js';
 
 const app = Fastify({
@@ -29,6 +30,7 @@ app.get('/v1/health', () => ({ status: 'ok' }));
 await authRoutes(app);
 await roomRoutes(app);
 await assetRoutes(app);
+await avatarRoutes(app);
 
 // WebSocket (after all HTTP routes)
 setupWebSocket(app);
