@@ -7,6 +7,8 @@ import { hashSessionToken } from '../lib/session.js';
 import { db, schema } from '../db/index.js';
 import { eq, and, isNull, gt } from 'drizzle-orm';
 
+import { handleRoomJoin, handleCursorUpdate, leaveRoom, cleanupPresence, initPresenceSubscriber, startGhostCleanup } from './presence.js';
+
 const MAX_CONNECTIONS_PER_USER = 3;
 const MAX_MESSAGE_BYTES = 4096;
 const HEARTBEAT_INTERVAL_MS = 25_000;
@@ -18,6 +20,8 @@ interface ClientConnection {
   connectionId: string;
   userId: string;
   handle: string;
+  displayName: string;
+  avatarPngUrl: string | null;
   currentRoomId: string | null;
   alive: boolean;
   sendBuffer: number;
@@ -59,7 +63,11 @@ export function setupWebSocket(app: FastifyInstance) {
       return;
     }
 
-    const [user] = await db.select({ handle: schema.users.handle })
+    const [user] = await db.select({
+      handle: schema.users.handle,
+      displayName: schema.users.displayName,
+      avatarPngUrl: schema.users.avatarPngUrl,
+    })
       .from(schema.users)
       .where(eq(schema.users.id, session.userId))
       .limit(1);
@@ -90,6 +98,8 @@ export function setupWebSocket(app: FastifyInstance) {
         connectionId,
         userId: session.userId,
         handle: user.handle,
+        displayName: user.displayName,
+        avatarPngUrl: user.avatarPngUrl,
         currentRoomId: null,
         alive: true,
         sendBuffer: 0,
@@ -114,6 +124,10 @@ export function setupWebSocket(app: FastifyInstance) {
       client.ws.ping();
     }
   }, HEARTBEAT_INTERVAL_MS);
+
+  // Initialize presence system
+  initPresenceSubscriber();
+  startGhostCleanup();
 
   return wss;
 }
@@ -158,12 +172,12 @@ function setupClientHandlers(client: ClientConnection) {
 }
 
 function handleMessage(client: ClientConnection, msg: { type: string; [key: string]: unknown }) {
-  // Message routing — Phase 9 will add room.join, cursor.update, etc.
   switch (msg.type) {
     case 'room.join':
+      handleRoomJoin(client, msg as { roomId?: string; viaPortalId?: string });
+      break;
     case 'cursor.update':
-      // Placeholder: will be implemented in Phase 9 (Presence)
-      sendMessage(client, { type: 'error', message: `${msg.type} not yet implemented` });
+      handleCursorUpdate(client, msg as { x?: number; y?: number });
       break;
     default:
       sendMessage(client, { type: 'error', message: `Unknown message type: ${msg.type}` });
@@ -191,6 +205,12 @@ function sendMessage(client: ClientConnection, msg: unknown) {
 function cleanupConnection(connectionId: string) {
   const client = connections.get(connectionId);
   if (!client) return;
+
+  // Leave room (presence cleanup)
+  if (client.currentRoomId) {
+    leaveRoom(client).catch(() => {});
+  }
+  cleanupPresence(connectionId);
 
   redis.srem(userConnectionsKey(client.userId), connectionId);
   connections.delete(connectionId);

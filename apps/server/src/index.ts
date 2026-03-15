@@ -4,6 +4,7 @@ import cors from '@fastify/cors';
 import { sessionMiddleware, csrfMiddleware } from './auth/middleware.js';
 import { authRoutes } from './auth/routes.js';
 import { roomRoutes } from './rooms/routes.js';
+import { publishRoutes } from './rooms/publish.js';
 import { assetRoutes } from './assets/routes.js';
 import { avatarRoutes } from './avatar/routes.js';
 import { setupWebSocket } from './ws/handler.js';
@@ -29,6 +30,7 @@ await csrfMiddleware(app);
 app.get('/v1/health', () => ({ status: 'ok' }));
 await authRoutes(app);
 await roomRoutes(app);
+await publishRoutes(app);
 await assetRoutes(app);
 await avatarRoutes(app);
 

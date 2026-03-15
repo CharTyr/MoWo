@@ -111,7 +111,7 @@ export async function assetRoutes(app: FastifyInstance) {
       })
       .where(eq(schema.assets.id, assetId));
 
-    return reply.send({ ok: true });
+    return reply.send({ ok: true, url: publicUrl(asset.s3Key) });
   });
 }
 

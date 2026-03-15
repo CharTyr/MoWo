@@ -41,6 +41,16 @@ export async function createPresignedGet(key: string, expiresInSec = 3600): Prom
   return getSignedUrl(s3, command, { expiresIn: expiresInSec });
 }
 
+export async function uploadBuffer(key: string, body: Buffer, contentType: string): Promise<void> {
+  await s3.send(new PutObjectCommand({
+    Bucket: BUCKET,
+    Key: key,
+    Body: body,
+    ContentType: contentType,
+    CacheControl: 'public, max-age=31536000, immutable',
+  }));
+}
+
 export async function deleteObject(key: string): Promise<void> {
   await s3.send(new DeleteObjectCommand({ Bucket: BUCKET, Key: key }));
 }
