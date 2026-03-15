@@ -45,11 +45,11 @@
 
 ## Phase 5: Redis & WebSocket Backbone
 
-- [ ] 5.1 Configure Redis connection pool, presence HASH/SET schema, pub/sub channel naming (`room:{roomId}:events`)
-- [ ] 5.2 Implement /v1/ws upgrade handler: session cookie validation, connectionId generation, hello.ack message
-- [ ] 5.3 Implement connection limits via Redis atomic counter: max 3 WS per user (evict oldest connection with 4409 close code + reason), max incoming message 4096 bytes
-- [ ] 5.4 Implement heartbeat: server ping every 25s, disconnect after 2 missed pongs
-- [ ] 5.5 Implement WS message routing framework: typed message dispatch, error handling, backpressure (disconnect slow consumers after 30s buffer)
+- [x] 5.1 Configure Redis connection pool, presence HASH/SET schema, pub/sub channel naming (`room:{roomId}:events`)
+- [x] 5.2 Implement /v1/ws upgrade handler: session cookie validation, connectionId generation, hello.ack message
+- [x] 5.3 Implement connection limits via Redis atomic counter: max 3 WS per user (evict oldest connection with 4409 close code + reason), max incoming message 4096 bytes
+- [x] 5.4 Implement heartbeat: server ping every 25s, disconnect after 2 missed pongs
+- [x] 5.5 Implement WS message routing framework: typed message dispatch, error handling, backpressure (disconnect slow consumers after 30s buffer)
 - [ ] 5.6 Write WebSocket backbone tests: connect/auth, connection eviction, heartbeat timeout, backpressure
 
 ## Phase 6: Avatar CRUD Backend
