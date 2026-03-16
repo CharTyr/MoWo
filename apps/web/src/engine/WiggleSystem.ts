@@ -1,4 +1,4 @@
-import type { ShapeV1 } from '@mowo/common';
+import type { ShapeV1, PortalV1 } from '@mowo/common';
 
 const FRAME_COUNT = 3;
 const WIGGLE_FPS = 12;
@@ -54,11 +54,10 @@ export class WiggleSystem {
   }
 
   /** Generate and cache wiggle frames for a shape */
-  registerShape(shape: ShapeV1): void {
+  registerShape(shape: ShapeV1, portalShapeIds?: Set<string>): void {
     if (!shape.style.wiggle) return;
     if (shape.type === 'freehand' && shape.points?.length) {
-      let intensity = WiggleIntensity.NORMAL;
-      if (shape.type === 'portal') intensity = WiggleIntensity.INTENSE;
+      const intensity = portalShapeIds?.has(shape.id) ? WiggleIntensity.INTENSE : WiggleIntensity.NORMAL;
       this.frames.set(shape.id, generateWiggleFrames(shape.points, intensity));
     }
   }
@@ -69,10 +68,11 @@ export class WiggleSystem {
   }
 
   /** Regenerate all frames from a shape list (called on room load) */
-  rebuildAll(shapes: ShapeV1[]): void {
+  rebuildAll(shapes: ShapeV1[], portals?: PortalV1[]): void {
     this.frames.clear();
+    const portalShapeIds = new Set(portals?.map((p) => p.shapeId) ?? []);
     for (const shape of shapes) {
-      this.registerShape(shape);
+      this.registerShape(shape, portalShapeIds);
     }
   }
 

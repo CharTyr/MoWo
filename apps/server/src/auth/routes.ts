@@ -3,6 +3,7 @@ import { nanoid } from 'nanoid';
 import { eq, and, isNull, asc } from 'drizzle-orm';
 import { db, schema } from '../db/index.js';
 import { hashPassword, verifyPassword } from '../lib/password.js';
+import { redis } from '../lib/redis.js';
 import {
   generateSessionToken,
   hashSessionToken,
@@ -15,6 +16,14 @@ import {
 
 const HANDLE_REGEX = /^[a-z0-9_]{3,24}$/;
 const MAX_SESSIONS_PER_USER = 3;
+
+// Rate limit constants
+const REGISTER_RATE_LIMIT = 5;     // max 5 registrations
+const REGISTER_RATE_WINDOW = 900;  // per 15 minutes
+const LOGIN_RATE_LIMIT = 10;       // max 10 login attempts
+const LOGIN_RATE_WINDOW = 900;     // per 15 minutes
+const LOGIN_FREEZE_THRESHOLD = 5;  // freeze after 5 consecutive fails
+const LOGIN_FREEZE_DURATION = 600; // freeze for 10 minutes
 
 const DEFAULT_SNAPSHOT = {
   schemaVersion: 1,
@@ -33,6 +42,15 @@ const DEFAULT_AVATAR = {
 export async function authRoutes(app: FastifyInstance) {
   // ── POST /v1/auth/register ──
   app.post('/v1/auth/register', async (req, reply) => {
+    // Rate limit: 5 registrations per 15 min per IP
+    const ip = req.ip;
+    const registerKey = `ratelimit:register:${ip}`;
+    const registerCount = await redis.incr(registerKey);
+    if (registerCount === 1) await redis.expire(registerKey, REGISTER_RATE_WINDOW);
+    if (registerCount > REGISTER_RATE_LIMIT) {
+      return reply.status(429).send({ error: 'Too many registration attempts. Try again later.' });
+    }
+
     const { handle, email, password, displayName } = req.body as {
       handle: string;
       email: string;
@@ -77,7 +95,7 @@ export async function authRoutes(app: FastifyInstance) {
     // Hash password
     const passwordHash = await hashPassword(password);
 
-    // Atomic creation: user + room + session
+    // Atomic creation: user + room + session (all in one transaction)
     const userId = nanoid();
     const roomId = nanoid();
     const sessionId = nanoid();
@@ -85,29 +103,31 @@ export async function authRoutes(app: FastifyInstance) {
     const tokenHash = hashSessionToken(token);
     const csrfSecret = generateCsrfSecret();
 
-    await db.insert(schema.users).values({
-      id: userId,
-      handle: lowerHandle,
-      email: lowerEmail,
-      displayName,
-      passwordHash,
-      avatarJson: DEFAULT_AVATAR,
-    });
+    await db.transaction(async (tx) => {
+      await tx.insert(schema.users).values({
+        id: userId,
+        handle: lowerHandle,
+        email: lowerEmail,
+        displayName,
+        passwordHash,
+        avatarJson: DEFAULT_AVATAR,
+      });
 
-    await db.insert(schema.rooms).values({
-      id: roomId,
-      ownerUserId: userId,
-      title: `${displayName}'s Room`,
-      draftSnapshotJson: DEFAULT_SNAPSHOT,
-      draftRevision: 1,
-    });
+      await tx.insert(schema.rooms).values({
+        id: roomId,
+        ownerUserId: userId,
+        title: `${displayName}'s Room`,
+        draftSnapshotJson: DEFAULT_SNAPSHOT,
+        draftRevision: 1,
+      });
 
-    await db.insert(schema.userSessions).values({
-      id: sessionId,
-      userId,
-      tokenHash,
-      csrfSecret,
-      expiresAt: sessionExpiresAt(),
+      await tx.insert(schema.userSessions).values({
+        id: sessionId,
+        userId,
+        tokenHash,
+        csrfSecret,
+        expiresAt: sessionExpiresAt(),
+      });
     });
 
     setSessionCookies(reply, token, csrfSecret);
@@ -127,19 +147,55 @@ export async function authRoutes(app: FastifyInstance) {
     }
 
     const lowerHandle = handle.toLowerCase();
+    const ip = req.ip;
+
+    // Rate limit: 10 attempts per 15 min per IP
+    const ipKey = `ratelimit:login:ip:${ip}`;
+    const ipCount = await redis.incr(ipKey);
+    if (ipCount === 1) await redis.expire(ipKey, LOGIN_RATE_WINDOW);
+    if (ipCount > LOGIN_RATE_LIMIT) {
+      return reply.status(429).send({ error: 'Too many login attempts. Try again later.' });
+    }
+
+    // Freeze check: 5 consecutive fails per handle → freeze 10 min
+    const freezeKey = `ratelimit:login:freeze:${lowerHandle}`;
+    const frozenUntil = await redis.get(freezeKey);
+    if (frozenUntil) {
+      return reply.status(429).send({ error: 'Account temporarily locked. Try again later.' });
+    }
+
+    const failKey = `ratelimit:login:fails:${lowerHandle}`;
+
     const [user] = await db.select()
       .from(schema.users)
       .where(eq(schema.users.handle, lowerHandle))
       .limit(1);
 
     if (!user) {
+      // Track consecutive failures per handle
+      const fails = await redis.incr(failKey);
+      if (fails === 1) await redis.expire(failKey, LOGIN_RATE_WINDOW);
+      if (fails >= LOGIN_FREEZE_THRESHOLD) {
+        await redis.setex(freezeKey, LOGIN_FREEZE_DURATION, '1');
+        await redis.del(failKey);
+      }
       return reply.status(401).send({ error: 'Invalid credentials' });
     }
 
     const valid = await verifyPassword(user.passwordHash, password);
     if (!valid) {
+      // Track consecutive failures per handle
+      const fails = await redis.incr(failKey);
+      if (fails === 1) await redis.expire(failKey, LOGIN_RATE_WINDOW);
+      if (fails >= LOGIN_FREEZE_THRESHOLD) {
+        await redis.setex(freezeKey, LOGIN_FREEZE_DURATION, '1');
+        await redis.del(failKey);
+      }
       return reply.status(401).send({ error: 'Invalid credentials' });
     }
+
+    // Success: clear fail counters
+    await redis.del(failKey);
 
     // Evict oldest sessions if at limit
     const sessions = await db.select({ id: schema.userSessions.id })

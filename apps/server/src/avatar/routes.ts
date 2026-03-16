@@ -54,6 +54,13 @@ export async function avatarRoutes(app: FastifyInstance) {
       wiggleFrames,
     };
 
+    // Post-wiggle size check: verify final persisted payload fits within limit
+    const finalPayloadSize = Buffer.byteLength(JSON.stringify(avatarJson), 'utf8');
+    if (finalPayloadSize > QUOTAS.MAX_AVATAR_PAYLOAD_BYTES * 4) {
+      // Allow up to 4x the raw limit for wiggle frames (3 frames per stroke ≈ 3x expansion)
+      return reply.status(413).send({ error: `Avatar with wiggle frames exceeds storage limit (${finalPayloadSize} bytes)` });
+    }
+
     // Render avatar PNG and upload to S3 (fire-and-forget would risk stale URL,
     // so we await to guarantee consistency)
     let avatarPngUrl: string | null = null;

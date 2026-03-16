@@ -24,15 +24,22 @@ export class DraftAutoSaver {
 
   constructor(private callbacks: DraftSaveCallbacks) {}
 
-  /** Start watching store for changes (shapes, behaviors, portals) */
+  /** Start watching store for changes (shapes, behaviors, portals, assetRefs) */
   start(): void {
-    let prev = snapshotKey(roomStore.getState());
+    let prevShapes = roomStore.getState().shapes;
+    let prevBehaviors = roomStore.getState().behaviors;
+    let prevPortals = roomStore.getState().portals;
+    let prevAssetRefs = roomStore.getState().assetRefs;
     this.unsubscribe = roomStore.subscribe(() => {
       const state = roomStore.getState();
       if (!state.roomId) return;
-      const current = snapshotKey(state);
-      if (current !== prev) {
-        prev = current;
+      // Use reference identity — Zustand replaces arrays on every mutation
+      if (state.shapes !== prevShapes || state.behaviors !== prevBehaviors ||
+          state.portals !== prevPortals || state.assetRefs !== prevAssetRefs) {
+        prevShapes = state.shapes;
+        prevBehaviors = state.behaviors;
+        prevPortals = state.portals;
+        prevAssetRefs = state.assetRefs;
         this.scheduleSave();
       }
     });
@@ -114,10 +121,4 @@ export function acceptServerDraft(serverSnapshot: unknown, serverRevision: numbe
 /** Keep local version — update baseRevision to server's so next save can succeed */
 export function keepLocalDraft(serverRevision: number): void {
   roomStore.getState().setRoom({ draftRevision: serverRevision });
-}
-
-/** Reference identity fingerprint for change detection */
-function snapshotKey(state: { shapes: unknown; behaviors: unknown; portals: unknown; assetRefs: unknown }): string {
-  // Use object identity — Zustand replaces arrays on mutation
-  return `${(state.shapes as unknown[]).length}:${(state.behaviors as unknown[]).length}:${(state.portals as unknown[]).length}:${(state.assetRefs as unknown[]).length}:${Object.keys(state.shapes as object).join(',')}`;
 }

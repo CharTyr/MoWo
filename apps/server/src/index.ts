@@ -8,6 +8,7 @@ import { publishRoutes } from './rooms/publish.js';
 import { assetRoutes } from './assets/routes.js';
 import { avatarRoutes } from './avatar/routes.js';
 import { setupWebSocket } from './ws/handler.js';
+import { startBackgroundJobs } from './jobs/cleanup.js';
 
 const app = Fastify({
   logger: {
@@ -37,6 +38,9 @@ await avatarRoutes(app);
 // WebSocket (after all HTTP routes)
 setupWebSocket(app);
 
+// Background cleanup jobs (pending assets, orphan assets, expired sessions)
+const stopJobs = startBackgroundJobs();
+
 const port = Number(process.env.PORT ?? 4000);
 const host = process.env.HOST ?? '0.0.0.0';
 
@@ -44,6 +48,7 @@ try {
   await app.listen({ port, host });
 } catch (err) {
   app.log.error(err);
+  stopJobs();
   process.exit(1);
 }
 

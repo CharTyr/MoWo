@@ -199,13 +199,13 @@ export async function roomRoutes(app: FastifyInstance) {
       return reply.status(400).send({ error: result.error });
     }
 
-    // Douglas-Peucker simplification for freehand shapes
+    // Douglas-Peucker simplification for freehand shapes (room limit: 2000 pts, NOT avatar's 500)
     const snapshot = result.snapshot;
     for (const shape of snapshot.shapes) {
-      if (shape.type === 'freehand' && shape.points && shape.points.length > QUOTAS.MAX_POINTS_PER_STROKE) {
+      if (shape.type === 'freehand' && shape.points && shape.points.length > QUOTAS.MAX_POINTS_PER_FREEHAND_SHAPE) {
         shape.points = simplifyPoints(shape.points, 1.5);
-        if (shape.points.length > QUOTAS.MAX_POINTS_PER_STROKE) {
-          shape.points = shape.points.slice(0, QUOTAS.MAX_POINTS_PER_STROKE);
+        if (shape.points.length > QUOTAS.MAX_POINTS_PER_FREEHAND_SHAPE) {
+          shape.points = shape.points.slice(0, QUOTAS.MAX_POINTS_PER_FREEHAND_SHAPE);
         }
       }
     }

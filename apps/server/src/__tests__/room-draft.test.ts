@@ -107,25 +107,25 @@ describe('Phase 3: Room Draft CRUD — Unit Tests', () => {
       assetRefs: [],
     };
 
-    const makeShape = (id: string) => ({
+    const makeShape = (id: string, idx = 0) => ({
       id,
       type: 'rectangle' as const,
       position: { x: 0, y: 0 },
       size: { width: 10, height: 10 },
       rotation: 0,
-      zIndex: 0,
+      zIndex: idx,
       style: { strokeColor: '#000', fillColor: '#fff', strokeWidth: 2, opacity: 1, wiggle: false },
       locked: false,
     });
 
     it('accepts snapshot at shape limit (500)', () => {
-      const shapes = Array.from({ length: 500 }, (_, i) => makeShape(`s${i}`));
+      const shapes = Array.from({ length: 500 }, (_, i) => makeShape(`s${i}`, i));
       const result = validateSnapshot({ ...baseSnapshot, shapes });
       expect(result.ok).toBe(true);
     });
 
     it('rejects snapshot exceeding shape limit (501)', () => {
-      const shapes = Array.from({ length: 501 }, (_, i) => makeShape(`s${i}`));
+      const shapes = Array.from({ length: 501 }, (_, i) => makeShape(`s${i}`, i));
       const result = validateSnapshot({ ...baseSnapshot, shapes });
       expect(result.ok).toBe(false);
     });
@@ -134,7 +134,7 @@ describe('Phase 3: Room Draft CRUD — Unit Tests', () => {
       // Create shapes with many freehand points
       const points = Array.from({ length: 2000 }, (_, i) => [i, i]);
       const shapes = Array.from({ length: 51 }, (_, i) => ({
-        ...makeShape(`s${i}`),
+        ...makeShape(`s${i}`, i),
         type: 'freehand' as const,
         points,
       }));

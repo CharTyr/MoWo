@@ -12,6 +12,20 @@ export function validateSnapshot(raw: unknown): SnapshotValidationResult {
 
   const snapshot = parsed.data;
 
+  // Shape bounds validation: positions must be within [0, 4000]
+  const zIndexSet = new Set<number>();
+  for (const shape of snapshot.shapes) {
+    const { x, y } = shape.position;
+    const { width, height } = shape.size;
+    if (x < -500 || y < -500 || x + width > 4500 || y + height > 4500) {
+      return { ok: false, error: `Shape ${shape.id} is out of bounds` };
+    }
+    if (zIndexSet.has(shape.zIndex)) {
+      return { ok: false, error: `Duplicate zIndex ${shape.zIndex} on shape ${shape.id}` };
+    }
+    zIndexSet.add(shape.zIndex);
+  }
+
   // Total points across all freehand shapes
   let totalPoints = 0;
   for (const shape of snapshot.shapes) {

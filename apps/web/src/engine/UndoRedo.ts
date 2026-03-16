@@ -1,4 +1,4 @@
-import type { ShapeV1, BehaviorV1 } from '@mowo/common';
+import type { ShapeV1, BehaviorV1, PortalV1 } from '@mowo/common';
 import { roomStore } from '../store/roomStore';
 
 const MAX_HISTORY = 50;
@@ -33,9 +33,26 @@ export class AddShapeCommand implements Command {
 export class DeleteShapeCommand implements Command {
   readonly type = 'DeleteShape';
   private shape: ShapeV1;
-  constructor(shape: ShapeV1) { this.shape = { ...shape }; }
+  private associatedBehaviors: BehaviorV1[] = [];
+  private associatedPortals: PortalV1[] = [];
+  constructor(shape: ShapeV1) {
+    this.shape = { ...shape };
+    // Capture associated behaviors and portals before deletion
+    const state = roomStore.getState();
+    this.associatedBehaviors = state.behaviors.filter(
+      (b) => b.shapeId === shape.id ||
+        (b.action.type === 'toggleVisibility' && (b.action.params as Record<string, unknown>).targetShapeId === shape.id),
+    );
+    this.associatedPortals = state.portals.filter((p) => p.shapeId === shape.id);
+  }
   apply() { roomStore.getState().removeShape(this.shape.id); }
-  revert() { roomStore.getState().addShape(this.shape); }
+  revert() {
+    const state = roomStore.getState();
+    state.addShape(this.shape);
+    // Restore associated behaviors and portals
+    for (const b of this.associatedBehaviors) state.addBehavior(b);
+    state.setRoom({ portals: [...state.portals, ...this.associatedPortals] });
+  }
 }
 
 export class MoveShapeCommand implements Command {

@@ -45,7 +45,7 @@ export async function sessionMiddleware(app: FastifyInstance) {
       csrfSecret: session.csrfSecret,
     };
 
-    // Sliding renewal
+    // Sliding renewal: refresh session expiry and re-send cookies
     if (shouldRenewSession(session.renewedAt)) {
       await db.update(schema.userSessions)
         .set({
@@ -53,6 +53,17 @@ export async function sessionMiddleware(app: FastifyInstance) {
           renewedAt: new Date(),
         })
         .where(eq(schema.userSessions.id, session.id));
+
+      // Re-send cookies with refreshed Max-Age
+      const token = req.cookies[SESSION_COOKIE_NAME]!;
+      const csrfToken = req.cookies[CSRF_COOKIE_NAME];
+      _reply.setCookie(SESSION_COOKIE_NAME, token, SESSION_COOKIE_OPTIONS);
+      if (csrfToken) {
+        _reply.setCookie(CSRF_COOKIE_NAME, csrfToken, {
+          ...SESSION_COOKIE_OPTIONS,
+          httpOnly: false,
+        });
+      }
     }
   });
 }

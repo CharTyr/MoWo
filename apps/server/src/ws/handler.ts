@@ -77,16 +77,21 @@ export function setupWebSocket(app: FastifyInstance) {
       return;
     }
 
-    // Connection limit: evict oldest if at max
-    const connectionCount = await redis.scard(userConnectionsKey(session.userId));
+    // Connection limit: evict oldest if at max (using ZSET for reliable ordering)
+    const connKey = userConnectionsKey(session.userId);
+    const connectionCount = await redis.zcard(connKey);
     if (connectionCount >= MAX_CONNECTIONS_PER_USER) {
-      const members = await redis.smembers(userConnectionsKey(session.userId));
-      if (members.length >= MAX_CONNECTIONS_PER_USER) {
-        const oldestId = members[0];
-        const oldest = connections.get(oldestId);
-        if (oldest) {
-          oldest.ws.close(4409, 'Connection limit exceeded');
+      // ZRANGEBYSCORE returns oldest first (sorted by timestamp score)
+      const oldest = await redis.zrange(connKey, 0, 0);
+      if (oldest.length > 0) {
+        const oldestId = oldest[0];
+        const oldestClient = connections.get(oldestId);
+        if (oldestClient) {
+          oldestClient.ws.close(4409, 'Connection limit exceeded');
           cleanupConnection(oldestId);
+        } else {
+          // Remote connection: just remove from ZSET
+          await redis.zrem(connKey, oldestId);
         }
       }
     }
@@ -105,7 +110,7 @@ export function setupWebSocket(app: FastifyInstance) {
         sendBuffer: 0,
       };
       connections.set(connectionId, client);
-      redis.sadd(userConnectionsKey(session.userId), connectionId);
+      redis.zadd(connKey, Date.now(), connectionId);
 
       sendMessage(client, { type: 'hello.ack', connectionId });
       setupClientHandlers(client);
@@ -212,7 +217,7 @@ function cleanupConnection(connectionId: string) {
   }
   cleanupPresence(connectionId);
 
-  redis.srem(userConnectionsKey(client.userId), connectionId);
+  redis.zrem(userConnectionsKey(client.userId), connectionId);
   connections.delete(connectionId);
 }
 

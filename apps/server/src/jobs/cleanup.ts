@@ -36,6 +36,7 @@ export async function cleanupOrphanAssets(): Promise<number> {
   const cutoff = new Date(Date.now() - SEVEN_DAYS_MS);
 
   // Find ready assets with no room_asset_links reference
+  // Exclude thumbnails (thumb-*.png) as they are referenced by room_versions, not room_asset_links
   const orphans = await db.execute(sql`
     SELECT a.id, a.s3_key
     FROM assets a
@@ -43,6 +44,7 @@ export async function cleanupOrphanAssets(): Promise<number> {
     WHERE a.status = 'ready'
       AND a.ready_at < ${cutoff}
       AND ral.id IS NULL
+      AND a.filename NOT LIKE 'thumb-%'
   `) as { id: string; s3_key: string }[];
 
   for (const asset of orphans) {
