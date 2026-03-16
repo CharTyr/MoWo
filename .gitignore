@@ -7,3 +7,7 @@ dist
 ._*
 .vite
 coverage
+.claude/settings.local.json
+.junie/memory/feedback.md
+.junie/memory/language.json
+apps/web/tsconfig.tsbuildinfo
