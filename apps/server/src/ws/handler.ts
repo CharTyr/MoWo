@@ -3,7 +3,7 @@ import type { IncomingMessage } from 'http';
 import type { FastifyInstance } from 'fastify';
 import { nanoid } from 'nanoid';
 import { redis, userConnectionsKey } from '../lib/redis.js';
-import { hashSessionToken } from '../lib/session.js';
+import { hashSessionToken, SESSION_COOKIE_NAME } from '../lib/session.js';
 import { db, schema } from '../db/index.js';
 import { eq, and, isNull, gt } from 'drizzle-orm';
 
@@ -40,7 +40,10 @@ export function setupWebSocket(app: FastifyInstance) {
 
     // Authenticate via session cookie
     const cookieHeader = req.headers.cookie ?? '';
-    const token = parseCookie(cookieHeader, '__Host-mowo_session');
+    const token =
+      parseCookie(cookieHeader, SESSION_COOKIE_NAME) ??
+      parseCookie(cookieHeader, '__Host-mowo_session') ??
+      parseCookie(cookieHeader, 'mowo_session');
     if (!token) {
       socket.write('HTTP/1.1 401 Unauthorized\r\n\r\n');
       socket.destroy();

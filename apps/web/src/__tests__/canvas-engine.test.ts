@@ -337,7 +337,7 @@ describe('HitTester', () => {
 describe('State tearing prevention', () => {
   it('atomic snapshot ensures consistent frame data', () => {
     // Simulate: state changes mid-frame should not affect rendering
-    let shapes = [makeShape({ id: 's1' })];
+    const shapes = [makeShape({ id: 's1' })];
     const getState = () => ({ shapes: [...shapes], selectedIds: new Set<string>(), visitorAvatars: [] });
 
     // Take snapshot

@@ -1,4 +1,37 @@
-/* 轻微抖动 — 悬停反馈 */
+/* =============================================
+   MoWo v2 — Animations
+   ============================================= */
+
+/* Fade up — page entrance */
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Breathe — subtle scale pulse for living elements */
+@keyframes breathe {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.008); }
+}
+
+/* Float — gentle vertical sway */
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-6px); }
+}
+
+/* Slide in — horizontal entrance */
+@keyframes slide-in {
+  from { opacity: 0; transform: translateX(-12px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+/* Spin — loading indicator */
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Legacy: wiggle animations preserved for canvas shape behaviors */
 @keyframes wiggle-subtle {
   0%, 100% { transform: rotate(0deg) translate(0, 0); }
   25% { transform: rotate(-0.5deg) translate(-0.5px, 0.5px); }
@@ -6,7 +39,6 @@
   75% { transform: rotate(-0.3deg) translate(-0.3px, 0.3px); }
 }
 
-/* 明显抖动 — 强调/活跃状态 */
 @keyframes wiggle-active {
   0%, 100% { transform: rotate(0deg) translate(0, 0); }
   20% { transform: rotate(-1deg) translate(-1px, 0.5px); }
@@ -15,7 +47,6 @@
   80% { transform: rotate(0.4deg) translate(0.5px, -0.5px); }
 }
 
-/* 强烈抖动 — 传送门 */
 @keyframes wiggle-intense {
   0%, 100% { transform: rotate(0deg) translate(0, 0) scale(1); }
   15% { transform: rotate(-1.5deg) translate(-1.5px, 1px) scale(1.01); }
@@ -25,30 +56,37 @@
   85% { transform: rotate(-0.5deg) translate(-0.5px, 1px) scale(0.99); }
 }
 
-/* 纸页翻转 (Paper Flip) 入场动画 */
-@keyframes paper-in {
-  from {
-    transform: perspective(800px) rotateX(-15deg) translateY(20px);
-    opacity: 0;
-  }
-  to {
-    transform: perspective(800px) rotateX(0deg) translateY(0);
-    opacity: 1;
-  }
+/* === Utility classes === */
+
+.animate-fade-up {
+  animation: fade-up 0.5s var(--ease-out) both;
+}
+.animate-breathe {
+  animation: breathe 3s ease-in-out infinite;
+}
+.animate-float {
+  animation: float 4s ease-in-out infinite;
+}
+.animate-slide-in {
+  animation: slide-in 0.4s var(--ease-out) both;
+}
+.animate-spin {
+  animation: spin 1s linear infinite;
 }
 
-.animate-wiggle-subtle:hover {
-  animation: wiggle-subtle 0.3s infinite;
-}
+/* Stagger delays */
+.delay-1 { animation-delay: 0.05s; }
+.delay-2 { animation-delay: 0.1s; }
+.delay-3 { animation-delay: 0.15s; }
+.delay-4 { animation-delay: 0.2s; }
+.delay-5 { animation-delay: 0.3s; }
 
-.animate-wiggle-active {
-  animation: wiggle-active 0.4s infinite;
-}
+/* Legacy class aliases (wiggle still used by canvas shapes) */
+.animate-wiggle-subtle:hover { animation: wiggle-subtle 0.3s infinite; }
+.animate-wiggle-active { animation: wiggle-active 0.4s infinite; }
+.animate-wiggle-intense { animation: wiggle-intense 0.5s infinite; }
 
-.animate-wiggle-intense {
-  animation: wiggle-intense 0.5s infinite;
-}
-
+/* Legacy: paper-in now maps to fade-up */
 .animate-paper-in {
-  animation: paper-in 0.4s var(--ease-bounce) forwards;
+  animation: fade-up 0.4s var(--ease-spring) forwards;
 }

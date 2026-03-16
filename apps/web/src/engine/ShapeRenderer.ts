@@ -3,9 +3,11 @@ import type { WiggleFrame } from './WiggleSystem';
 
 /** Draw a single shape onto a 2D context */
 export function drawShape(ctx: CanvasRenderingContext2D, shape: ShapeV1, wiggleFrame?: WiggleFrame | null): void {
-  const { x, y } = shape.position;
+  const x = shape.position.x + (wiggleFrame?.offsetX ?? 0);
+  const y = shape.position.y + (wiggleFrame?.offsetY ?? 0);
   const { width, height } = shape.size;
   const { strokeColor, fillColor, strokeWidth, opacity } = shape.style;
+  const rotation = shape.rotation + (wiggleFrame?.rotation ?? 0);
 
   ctx.save();
   ctx.globalAlpha = opacity;
@@ -15,11 +17,11 @@ export function drawShape(ctx: CanvasRenderingContext2D, shape: ShapeV1, wiggleF
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
 
-  if (shape.rotation !== 0) {
+  if (rotation !== 0) {
     const cx = x + width / 2;
     const cy = y + height / 2;
     ctx.translate(cx, cy);
-    ctx.rotate(shape.rotation);
+    ctx.rotate(rotation);
     ctx.translate(-cx, -cy);
   }
 
@@ -34,7 +36,7 @@ export function drawShape(ctx: CanvasRenderingContext2D, shape: ShapeV1, wiggleF
       drawEllipse(ctx, x, y, width, height, fillColor);
       break;
     case 'text':
-      drawText(ctx, shape);
+      drawText(ctx, x, y, shape);
       break;
     case 'image':
       // Image rendering delegated to asset loader (Phase 13)
@@ -83,10 +85,9 @@ function drawEllipse(ctx: CanvasRenderingContext2D, x: number, y: number, w: num
   ctx.stroke();
 }
 
-function drawText(ctx: CanvasRenderingContext2D, shape: ShapeV1): void {
-  const { x, y } = shape.position;
+function drawText(ctx: CanvasRenderingContext2D, x: number, y: number, shape: ShapeV1): void {
   const content = shape.content ?? '';
-  ctx.font = `${Math.max(12, shape.size.height * 0.6)}px "Patrick Hand", cursive, sans-serif`;
+  ctx.font = `${Math.max(12, shape.size.height * 0.6)}px "Caveat", cursive`;
   ctx.textBaseline = 'top';
   ctx.fillText(content, x + 4, y + 4, shape.size.width - 8);
   ctx.strokeRect(x, y, shape.size.width, shape.size.height);

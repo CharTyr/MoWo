@@ -50,7 +50,7 @@ export function RegisterPage() {
           {error && <p style={styles.error}>{error}</p>}
           <button type="submit" disabled={loading} style={styles.btn} className="sketchy-border">{loading ? 'Creating...' : 'Register'}</button>
         </form>
-        <p style={styles.link}>Already have an account? <a href="/login" style={{color: 'var(--crayon-blue)'}}>Login</a></p>
+        <p style={styles.link}>Already have an account? <a href="/login" style={{color: 'var(--blueprint)'}}>Login</a></p>
       </div>
     </div>
   );
@@ -89,7 +89,7 @@ export function LoginPage() {
           {error && <p style={styles.error}>{error}</p>}
           <button type="submit" disabled={loading} style={styles.btn} className="sketchy-border">{loading ? 'Logging in...' : 'Login'}</button>
         </form>
-        <p style={styles.link}>No account? <a href="/register" style={{color: 'var(--crayon-blue)'}}>Register</a></p>
+        <p style={styles.link}>No account? <a href="/register" style={{color: 'var(--blueprint)'}}>Register</a></p>
       </div>
     </div>
   );
@@ -97,11 +97,11 @@ export function LoginPage() {
 
 const styles: Record<string, React.CSSProperties> = {
   page: { display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '100vh' },
-  card: { width: 340, padding: 'var(--space-8)' },
-  title: { textAlign: 'center', margin: '0 0 20px', fontSize: 'var(--text-xl)', fontFamily: 'var(--font-display)', color: 'var(--ink)' },
+  card: { width: 360, padding: 'var(--space-8)' },
+  title: { textAlign: 'center', margin: '0 0 var(--space-6)', fontSize: 'var(--text-2xl)', fontFamily: 'var(--font-display)', color: 'var(--text-primary)', fontWeight: 800 },
   form: { display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' },
-  input: { padding: '8px 12px', border: 'none', background: 'transparent', fontSize: 'var(--text-base)', color: 'var(--ink)' },
-  btn: { padding: '10px', background: 'var(--crayon-blue)', color: '#fff', border: 'none', cursor: 'pointer', fontSize: 'var(--text-base)', fontWeight: '600' },
-  error: { color: 'var(--crayon-red)', fontSize: 'var(--text-sm)', margin: 0 },
-  link: { textAlign: 'center', fontSize: 'var(--text-sm)', color: 'var(--ink-soft)', marginTop: 12 },
+  input: { padding: 'var(--space-3) var(--space-4)', border: 'none', background: 'transparent', fontSize: 'var(--text-base)', fontFamily: 'var(--font-ui)', color: 'var(--text-primary)' },
+  btn: { padding: 'var(--space-3)', background: 'var(--btn-fill)', color: 'var(--surface-secondary)', border: 'none', cursor: 'pointer', fontSize: 'var(--text-base)', fontFamily: 'var(--font-ui)', fontWeight: 600, borderRadius: 'var(--radius-md)', transition: 'background var(--dur-fast) var(--ease-out)' },
+  error: { color: 'var(--error)', fontSize: 'var(--text-sm)', fontFamily: 'var(--font-ui)', margin: 0 },
+  link: { textAlign: 'center', fontSize: 'var(--text-sm)', fontFamily: 'var(--font-ui)', color: 'var(--text-secondary)', marginTop: 'var(--space-4)' },
 };

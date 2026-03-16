@@ -1,7 +1,7 @@
 const BASE = '/v1';
 
 function getCsrfToken(): string {
-  const match = document.cookie.match(/(?:^|;\s*)__Host-mowo_csrf=([^;]*)/);
+  const match = document.cookie.match(/(?:^|;\s*)(?:__Host-)?mowo_csrf=([^;]*)/);
   return match?.[1] ?? '';
 }
 

@@ -1,36 +1,74 @@
+/* =============================================
+   MoWo Design System v2 — "Workshop Manual"
+   Design Tokens
+   ============================================= */
 :root {
-  /* === 色彩 === */
-  --paper: #FFF8F0;
-  --paper-alt: #F5EDE3;
-  --paper-deep: #EDE4D8;
-  --ink: #2D2926;
-  --ink-soft: #6B5E54;
-  --ink-faint: #A69888;
+  /* === Surfaces === */
+  --surface-primary: #F5F0E8;
+  --surface-secondary: #FAF8F4;
+  --surface-deep: #EBE4D8;
+  --surface-white: #FFFFFF;
+  --surface-dark: #1C1917;
 
-  --crayon-blue: #4A90D9;
-  --crayon-blue-soft: #4A90D920;
-  --crayon-orange: #E8873C;
-  --crayon-pink: #E06B8D;
-  --crayon-green: #5BAE7C;
+  /* === Text === */
+  --text-primary: #1C1917;
+  --text-secondary: #57534E;
+  --text-tertiary: #A8A29E;
+  --text-inverse: #FAF8F4;
+
+  /* === Blueprint (functional accent) === */
+  --blueprint: #2563EB;
+  --blueprint-deep: #1D4ED8;
+  --blueprint-light: #93C5FD;
+  --blueprint-tint: rgba(37, 99, 235, 0.06);
+  --blueprint-line: rgba(37, 99, 235, 0.15);
+  --blueprint-line-strong: rgba(37, 99, 235, 0.25);
+
+  /* === Characters (illustration accent, Kiln-inspired) === */
+  --char-green: #6AB89D;
+  --char-coral: #F0B4A8;
+  --char-amber: #F0A468;
+
+  /* === Crayon palette (drawing tools) === */
+  --crayon-red: #E54D4D;
+  --crayon-orange: #F0853C;
   --crayon-yellow: #F2C94C;
-  --crayon-red: #D94F4F;
+  --crayon-green: #4CAF6F;
+  --crayon-blue: #4A90D9;
+  --crayon-blue-soft: rgba(74, 144, 217, 0.13);
   --crayon-purple: #8B6FC0;
+  --crayon-pink: #E06B8D;
+  --crayon-teal: #4DB6AC;
 
-  /* === 排版 === */
-  --font-display: 'Caveat', 'Segoe Print', cursive;
-  --font-body: 'Patrick Hand', 'Comic Sans MS', cursive;
-  --font-ui: 'Nunito', system-ui, sans-serif;
-  --font-mono: 'Victor Mono', 'Cascadia Code', monospace;
+  /* === Semantic === */
+  --success: #22C55E;
+  --warning: #F59E0B;
+  --error: #EF4444;
+  --info: var(--blueprint);
 
-  --text-xs: 11px;
-  --text-sm: 13px;
-  --text-base: 16px;
-  --text-lg: 21px;
-  --text-xl: 28px;
-  --text-2xl: 38px;
-  --text-3xl: 50px;
+  /* === Buttons === */
+  --btn-fill: #57534E;
+  --btn-fill-hover: #44403C;
+  --btn-outline-border: #C8C2BA;
 
-  /* === 间距 === */
+  /* === Typography === */
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-body: 'Source Serif 4', Georgia, serif;
+  --font-ui: 'DM Sans', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Cascadia Code', monospace;
+  --font-hand: 'Caveat', 'Segoe Print', cursive;
+
+  /* === Text sizes === */
+  --text-xs: 0.6875rem;
+  --text-sm: 0.8125rem;
+  --text-base: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.5rem;
+  --text-2xl: 2rem;
+  --text-3xl: 2.5rem;
+  --text-4xl: 3.5rem;
+
+  /* === Spacing === */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -40,73 +78,138 @@
   --space-8: 32px;
   --space-10: 40px;
   --space-12: 48px;
+  --space-16: 64px;
+  --space-20: 80px;
+  --space-24: 96px;
 
-  /* === 圆角 (sketchy) === */
-  --radius-sketchy: 255px 15px 225px 15px / 15px 225px 15px 255px;
+  /* === Border radius === */
   --radius-sm: 4px;
   --radius-md: 8px;
   --radius-lg: 12px;
-  --radius-pill: 999px;
+  --radius-xl: 16px;
+  --radius-2xl: 24px;
+  --radius-full: 999px;
 
-  /* === 阴影 === */
-  --shadow-sketchy: 3px 3px 0 var(--ink-faint);
-  --shadow-sketchy-lg: 5px 5px 0 var(--ink-faint);
-  --shadow-float: 4px 4px 0 var(--ink-faint);
+  /* === Shadows === */
+  --shadow-sm: 0 1px 2px rgba(28, 25, 23, 0.06);
+  --shadow-md: 0 4px 8px -2px rgba(28, 25, 23, 0.08);
+  --shadow-lg: 0 12px 24px -4px rgba(28, 25, 23, 0.10);
+  --shadow-card: 0 1px 3px rgba(28, 25, 23, 0.04), 0 6px 16px -4px rgba(28, 25, 23, 0.06);
+  --shadow-blueprint: 0 0 0 1px var(--blueprint-line), 0 4px 12px rgba(37, 99, 235, 0.08);
 
-  /* === 动效 === */
-  --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
-  --duration-fast: 100ms;
-  --duration-normal: 200ms;
-  --duration-slow: 300ms;
+  /* === Animation === */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --dur-fast: 200ms;
+  --dur-normal: 300ms;
+  --dur-slow: 500ms;
 
-  /* === 层级 === */
+  /* === Z-index === */
   --z-canvas: 0;
+  --z-grid: 10;
+  --z-annotations: 50;
   --z-toolbar: 100;
   --z-panel: 200;
   --z-topbar: 300;
   --z-tooltip: 400;
   --z-modal: 500;
   --z-toast: 600;
+
+  /* ===========================================
+     Backward Compatibility Aliases (v1 → v2)
+     Components using old names still work.
+     =========================================== */
+  --paper: var(--surface-primary);
+  --paper-alt: var(--surface-secondary);
+  --paper-deep: var(--surface-deep);
+  --ink: var(--text-primary);
+  --ink-soft: var(--text-secondary);
+  --ink-faint: var(--text-tertiary);
+
+  --radius-sketchy: var(--radius-xl);
+  --radius-pill: var(--radius-full);
+  --shadow-sketchy: var(--shadow-sm);
+  --shadow-sketchy-lg: var(--shadow-md);
+  --shadow-float: var(--shadow-md);
+  --ease-bounce: var(--ease-spring);
+  --duration-fast: var(--dur-fast);
+  --duration-normal: var(--dur-normal);
+  --duration-slow: var(--dur-slow);
 }
 
 /* === Dark Mode === */
 @media (prefers-color-scheme: dark) {
   :root {
-    --paper: #2A3028;
-    --paper-alt: #343C32;
-    --paper-deep: #242B22;
-    --ink: #E8E2D8;
-    --ink-soft: #B8B0A4;
-    --ink-faint: #6B6560;
+    --surface-primary: #1C1917;
+    --surface-secondary: #292524;
+    --surface-deep: #0C0A09;
+    --surface-white: #1C1917;
+
+    --text-primary: #E7E5E4;
+    --text-secondary: #A8A29E;
+    --text-tertiary: #78716C;
+    --text-inverse: #1C1917;
+
+    --blueprint: #60A5FA;
+    --blueprint-deep: #3B82F6;
+    --blueprint-light: #1D4ED8;
+    --blueprint-tint: rgba(96, 165, 250, 0.08);
+    --blueprint-line: rgba(96, 165, 250, 0.15);
+    --blueprint-line-strong: rgba(96, 165, 250, 0.25);
+
+    --char-green: #86EFAC;
+    --char-coral: #FCA5A5;
+    --char-amber: #FCD34D;
+
     --crayon-blue: #6AACED;
+    --crayon-blue-soft: rgba(106, 172, 237, 0.15);
     --crayon-orange: #F0A05A;
     --crayon-pink: #E888A4;
     --crayon-green: #78C896;
     --crayon-yellow: #F5D76E;
     --crayon-red: #E86B6B;
     --crayon-purple: #A88BD8;
-    --shadow-sketchy: 3px 3px 0 rgba(0,0,0,0.3);
-    --shadow-sketchy-lg: 5px 5px 0 rgba(0,0,0,0.3);
-    --shadow-float: 4px 4px 0 rgba(0,0,0,0.3);
+    --crayon-teal: #6DD4C8;
+
+    --btn-fill: #A8A29E;
+    --btn-fill-hover: #D6D3D1;
+    --btn-outline-border: #57534E;
+
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.2);
+    --shadow-md: 0 4px 8px -2px rgba(0, 0, 0, 0.3);
+    --shadow-lg: 0 12px 24px -4px rgba(0, 0, 0, 0.4);
+    --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.15), 0 6px 16px -4px rgba(0, 0, 0, 0.2);
   }
 }
 
-/* === Manual dark mode toggle === */
 [data-theme="dark"] {
-  --paper: #2A3028;
-  --paper-alt: #343C32;
-  --paper-deep: #242B22;
-  --ink: #E8E2D8;
-  --ink-soft: #B8B0A4;
-  --ink-faint: #6B6560;
+  --surface-primary: #1C1917;
+  --surface-secondary: #292524;
+  --surface-deep: #0C0A09;
+  --surface-white: #1C1917;
+  --text-primary: #E7E5E4;
+  --text-secondary: #A8A29E;
+  --text-tertiary: #78716C;
+  --text-inverse: #1C1917;
+  --blueprint: #60A5FA;
+  --blueprint-deep: #3B82F6;
+  --blueprint-tint: rgba(96, 165, 250, 0.08);
+  --blueprint-line: rgba(96, 165, 250, 0.15);
+  --blueprint-line-strong: rgba(96, 165, 250, 0.25);
   --crayon-blue: #6AACED;
+  --crayon-blue-soft: rgba(106, 172, 237, 0.15);
   --crayon-orange: #F0A05A;
   --crayon-pink: #E888A4;
   --crayon-green: #78C896;
   --crayon-yellow: #F5D76E;
   --crayon-red: #E86B6B;
   --crayon-purple: #A88BD8;
-  --shadow-sketchy: 3px 3px 0 rgba(0,0,0,0.3);
-  --shadow-sketchy-lg: 5px 5px 0 rgba(0,0,0,0.3);
-  --shadow-float: 4px 4px 0 rgba(0,0,0,0.3);
+  --btn-fill: #A8A29E;
+  --btn-fill-hover: #D6D3D1;
+  --btn-outline-border: #57534E;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.2);
+  --shadow-md: 0 4px 8px -2px rgba(0, 0, 0, 0.3);
+  --shadow-lg: 0 12px 24px -4px rgba(0, 0, 0, 0.4);
+  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.15), 0 6px 16px -4px rgba(0, 0, 0, 0.2);
 }

@@ -1,6 +1,9 @@
 import { createStore } from 'zustand/vanilla';
 import type { ShapeV1, BehaviorV1, PortalV1, AssetRefV1 } from '@mowo/common';
 
+const MIN_WORLD = -500;
+const MAX_WORLD = 4500;
+
 export interface RoomState {
   roomId: string | null;
   title: string;
@@ -46,8 +49,8 @@ export const roomStore = createStore<RoomState>((set) => ({
   ...INITIAL_ROOM,
 
   setRoom: (data) => set(data),
-  setShapes: (shapes) => set({ shapes }),
-  addShape: (shape) => set((s) => ({ shapes: [...s.shapes, shape] })),
+  setShapes: (shapes) => set({ shapes: shapes.map((shape) => clampShapeToWorld(shape)) }),
+  addShape: (shape) => set((s) => ({ shapes: [...s.shapes, clampShapeToWorld(shape)] })),
   removeShape: (id) => set((s) => ({
     shapes: s.shapes.filter((sh) => sh.id !== id),
     // Cascade: remove behaviors and portals referencing this shape
@@ -56,7 +59,19 @@ export const roomStore = createStore<RoomState>((set) => ({
   })),
   updateShape: (id, patch) =>
     set((s) => ({
-      shapes: s.shapes.map((sh) => (sh.id === id ? { ...sh, ...patch } : sh)),
+      shapes: s.shapes.map((sh) => {
+        if (sh.id !== id) return sh;
+
+        const next = clampShapeToWorld({ ...sh, ...patch });
+
+        if (patch.position && sh.type === 'freehand' && sh.points && !patch.points) {
+          const dx = next.position.x - sh.position.x;
+          const dy = next.position.y - sh.position.y;
+          next.points = sh.points.map(([x, y]) => [x + dx, y + dy]);
+        }
+
+        return clampShapeToWorld(next);
+      }),
     })),
   addBehavior: (behavior) => set((s) => ({ behaviors: [...s.behaviors, behavior] })),
   removeBehavior: (id) => set((s) => ({ behaviors: s.behaviors.filter((b) => b.id !== id) })),
@@ -64,3 +79,22 @@ export const roomStore = createStore<RoomState>((set) => ({
   removePortal: (id) => set((s) => ({ portals: s.portals.filter((p) => p.id !== id) })),
   clear: () => set(INITIAL_ROOM),
 }));
+
+function clampShapeToWorld(shape: ShapeV1): ShapeV1 {
+  const maxX = MAX_WORLD - shape.size.width;
+  const maxY = MAX_WORLD - shape.size.height;
+  const x = Math.min(maxX, Math.max(MIN_WORLD, shape.position.x));
+  const y = Math.min(maxY, Math.max(MIN_WORLD, shape.position.y));
+  const dx = x - shape.position.x;
+  const dy = y - shape.position.y;
+
+  if (dx === 0 && dy === 0) {
+    return shape;
+  }
+
+  return {
+    ...shape,
+    position: { x, y },
+    points: shape.points?.map(([px, py]) => [px + dx, py + dy]),
+  };
+}

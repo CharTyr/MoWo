@@ -11,18 +11,8 @@ import { RegisterPage, LoginPage } from './components/AuthPages';
 import { AvatarEditor } from './components/AvatarEditor';
 import { RequireAuth, RedirectIfAuth, RequireAvatar } from './components/RouteGuards';
 import { ErrorBoundary, UIErrorFallback } from './components/ErrorBoundary';
-
-function RoomPage() {
-  return <div style={{ fontFamily: '"Patrick Hand", cursive, sans-serif', padding: 20 }}><h1>My Room</h1><p>Canvas engine will mount here</p></div>;
-}
-
-function RoomByHandle() {
-  return <div style={{ fontFamily: '"Patrick Hand", cursive, sans-serif', padding: 20 }}><h1>Visiting Room</h1></div>;
-}
-
-function HomePage() {
-  return <div style={{ fontFamily: '"Patrick Hand", cursive, sans-serif', padding: 20 }}><h1>MoWo — 墨窝</h1></div>;
-}
+import { HomePage } from './pages/HomePage';
+import { RoomByHandlePage, RoomPage } from './pages/RoomPage';
 
 function App() {
   useEffect(() => {
@@ -37,7 +27,8 @@ function App() {
           <Route path="/register" element={<RedirectIfAuth><RegisterPage /></RedirectIfAuth>} />
           <Route path="/avatar-editor" element={<RequireAuth><AvatarEditor forced /></RequireAuth>} />
           <Route path="/avatar-edit" element={<RequireAuth><AvatarEditor /></RequireAuth>} />
-          <Route path="/@:handle" element={<RoomByHandle />} />
+          <Route path="/u/:handle" element={<RoomByHandlePage />} />
+          <Route path="/@:handle" element={<RoomByHandlePage />} />
           <Route path="/room/:roomId" element={<RoomPage />} />
           <Route path="/" element={<RequireAvatar><HomePage /></RequireAvatar>} />
         </Routes>

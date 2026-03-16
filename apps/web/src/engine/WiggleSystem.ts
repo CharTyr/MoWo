@@ -18,6 +18,9 @@ function randomOffset(intensity: number): number {
 
 export interface WiggleFrame {
   points: number[][];
+  offsetX?: number;
+  offsetY?: number;
+  rotation?: number;
 }
 
 /**
@@ -29,6 +32,22 @@ export function generateWiggleFrames(points: number[][], intensity = WiggleInten
   for (let f = 0; f < FRAME_COUNT; f++) {
     frames.push({
       points: points.map(([x, y]) => [x + randomOffset(intensity), y + randomOffset(intensity)]),
+    });
+  }
+  return frames;
+}
+
+function generateTransformFrames(
+  intensity = WiggleIntensity.NORMAL,
+  rotationFactor = 0.01,
+): WiggleFrame[] {
+  const frames: WiggleFrame[] = [];
+  for (let f = 0; f < FRAME_COUNT; f++) {
+    frames.push({
+      points: [],
+      offsetX: randomOffset(intensity),
+      offsetY: randomOffset(intensity),
+      rotation: randomOffset(intensity) * rotationFactor,
     });
   }
   return frames;
@@ -56,10 +75,14 @@ export class WiggleSystem {
   /** Generate and cache wiggle frames for a shape */
   registerShape(shape: ShapeV1, portalShapeIds?: Set<string>): void {
     if (!shape.style.wiggle) return;
+    const intensity = portalShapeIds?.has(shape.id) ? WiggleIntensity.INTENSE : WiggleIntensity.NORMAL;
+
     if (shape.type === 'freehand' && shape.points?.length) {
-      const intensity = portalShapeIds?.has(shape.id) ? WiggleIntensity.INTENSE : WiggleIntensity.NORMAL;
       this.frames.set(shape.id, generateWiggleFrames(shape.points, intensity));
+      return;
     }
+
+    this.frames.set(shape.id, generateTransformFrames(intensity));
   }
 
   /** Remove cached frames for a shape */

@@ -3,7 +3,6 @@ import type { CanvasEngine } from '../engine/CanvasEngine';
 import type { ToolHandler } from '../engine/tools';
 import { roomStore } from '../store/roomStore';
 import { undoRedo, AddShapeCommand } from '../engine/UndoRedo';
-import { toolStore } from '../store/toolStore';
 
 let portalIdCounter = 0;
 let shapeIdCounter = 0;
@@ -22,7 +21,7 @@ export class PortalTool implements ToolHandler {
 
   onPointerDown(e: PointerEvent, engine: CanvasEngine): void {
     this.drawing = true;
-    const world = engine.camera.screenToWorld(e.offsetX, e.offsetY);
+    const world = engine.getWorldPoint(e.clientX, e.clientY);
     this.startX = world.x;
     this.startY = world.y;
   }
@@ -33,7 +32,7 @@ export class PortalTool implements ToolHandler {
     if (!this.drawing) return;
     this.drawing = false;
 
-    const world = engine.camera.screenToWorld(e.offsetX, e.offsetY);
+    const world = engine.getWorldPoint(e.clientX, e.clientY);
     const x = Math.min(this.startX, world.x);
     const y = Math.min(this.startY, world.y);
     const w = Math.abs(world.x - this.startX);
@@ -53,8 +52,8 @@ export class PortalTool implements ToolHandler {
       rotation: 0,
       zIndex: nextZ,
       style: {
-        strokeColor: '#4A90D9',
-        fillColor: 'rgba(74, 144, 217, 0.1)',
+        strokeColor: '#2563EB',
+        fillColor: 'rgba(37, 99, 235, 0.1)',
         strokeWidth: 2,
         opacity: 1,
         wiggle: false,

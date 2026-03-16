@@ -6,13 +6,13 @@ function usePresence<T>(selector: (s: ReturnType<typeof presenceStore.getState>)
 }
 
 /** Presence bar showing visitor avatars (32×32) and count */
-export function PresenceBar() {
+export function PresenceBar({ style }: { style?: React.CSSProperties }) {
   const visitors = usePresence((s) => s.visitors);
 
   if (visitors.length === 0) return null;
 
   return (
-    <div className="sketchy-card animate-wiggle-subtle" style={styles.bar}>
+    <div className="sketchy-card animate-wiggle-subtle" style={{ ...styles.bar, ...style }}>
       {visitors.map((v) => (
         <VisitorBadge key={v.userId} visitor={v} />
       ))}
@@ -38,8 +38,8 @@ function VisitorBadge({ visitor }: { visitor: VisitorPresence }) {
 const styles: Record<string, React.CSSProperties> = {
   bar: {
     position: 'fixed',
-    top: 20,
-    right: 20,
+    top: 'var(--space-4)',
+    right: 'var(--space-4)',
     display: 'flex',
     alignItems: 'center',
     gap: 'var(--space-2)',
@@ -47,24 +47,25 @@ const styles: Record<string, React.CSSProperties> = {
     zIndex: 'var(--z-topbar)',
   },
   badge: { position: 'relative' },
-  avatar: { borderRadius: '50%', display: 'block', border: '1.5px solid var(--ink)' },
+  avatar: { borderRadius: '50%', display: 'block', border: '2px solid var(--surface-white)' },
   placeholder: {
     width: 32,
     height: 32,
     borderRadius: '50%',
-    background: 'var(--ink-soft)',
-    color: 'var(--paper)',
+    background: 'var(--text-secondary)',
+    color: 'var(--surface-secondary)',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
     fontSize: 'var(--text-sm)',
-    fontFamily: 'var(--font-body)',
+    fontFamily: 'var(--font-ui)',
+    fontWeight: 600,
   },
   count: {
     fontSize: 'var(--text-xs)',
-    color: 'var(--ink-soft)',
+    color: 'var(--text-secondary)',
     marginLeft: 'var(--space-1)',
-    fontFamily: 'var(--font-ui)',
-    fontWeight: 'bold',
+    fontFamily: 'var(--font-mono)',
+    fontWeight: 500,
   },
 };

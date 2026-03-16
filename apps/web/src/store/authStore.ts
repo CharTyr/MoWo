@@ -1,5 +1,5 @@
 import { createStore } from 'zustand/vanilla';
-import { checkSession, login as apiLogin, register as apiRegister, logout as apiLogout, type ApiError } from '../lib/api';
+import { checkSession, login as apiLogin, register as apiRegister, logout as apiLogout } from '../lib/api';
 
 export interface AuthUser {
   id: string;
@@ -23,6 +23,10 @@ export interface AuthState {
   updateAvatar: (avatarJson: unknown, avatarPngUrl: string | null) => void;
 }
 
+function castAuthUser(data: Record<string, unknown>): AuthUser {
+  return data as unknown as AuthUser;
+}
+
 export const authStore = createStore<AuthState>((set, get) => ({
   user: null,
   isAuthenticated: false,
@@ -33,7 +37,7 @@ export const authStore = createStore<AuthState>((set, get) => ({
     set({ sessionLoading: true });
     try {
       const data = await checkSession();
-      const user = data.user as AuthUser;
+      const user = castAuthUser(data.user);
       set({ user, isAuthenticated: true, sessionLoading: false });
     } catch {
       set({ user: null, isAuthenticated: false, sessionLoading: false });
@@ -42,13 +46,13 @@ export const authStore = createStore<AuthState>((set, get) => ({
 
   login: async (handle, password) => {
     const data = await apiLogin(handle, password);
-    const user = data.user as AuthUser;
+    const user = castAuthUser(data.user);
     set({ user, isAuthenticated: true });
   },
 
   register: async (data) => {
     const result = await apiRegister(data);
-    const user = result.user as AuthUser;
+    const user = castAuthUser(result.user);
     set({ user, isAuthenticated: true, roomId: result.roomId });
     return result.roomId;
   },

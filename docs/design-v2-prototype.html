@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MoWo Design System v2 — Workshop Manual</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,100..900;1,9..144,100..900&family=Source+Serif+4:ital,opsz,wght@0,8..60,200..900;1,8..60,200..900&family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&family=Caveat:wght@400..700&display=swap" rel="stylesheet">
+  <style>
+    /* =============================================
+       MoWo Design System v2 — "Workshop Manual"
+       ============================================= */
+    :root {
+      --surface-primary: #F5F0E8;
+      --surface-secondary: #FAF8F4;
+      --surface-deep: #EBE4D8;
+      --surface-white: #FFFFFF;
+      --surface-dark: #1C1917;
+
+      --text-primary: #1C1917;
+      --text-secondary: #57534E;
+      --text-tertiary: #A8A29E;
+      --text-inverse: #FAF8F4;
+
+      --blueprint: #2563EB;
+      --blueprint-deep: #1D4ED8;
+      --blueprint-light: #93C5FD;
+      --blueprint-tint: rgba(37,99,235,0.06);
+      --blueprint-line: rgba(37,99,235,0.15);
+      --blueprint-line-strong: rgba(37,99,235,0.25);
+
+      --char-green: #6AB89D;
+      --char-coral: #F0B4A8;
+      --char-amber: #F0A468;
+
+      --crayon-red: #E54D4D;
+      --crayon-orange: #F0853C;
+      --crayon-yellow: #F2C94C;
+      --crayon-green: #4CAF6F;
+      --crayon-blue: #4A90D9;
+      --crayon-purple: #8B6FC0;
+      --crayon-pink: #E06B8D;
+      --crayon-teal: #4DB6AC;
+
+      --success: #22C55E;
+      --warning: #F59E0B;
+      --error: #EF4444;
+
+      --font-display: 'Fraunces', Georgia, serif;
+      --font-body: 'Source Serif 4', Georgia, serif;
+      --font-ui: 'DM Sans', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+      --font-hand: 'Caveat', cursive;
+
+      --text-xs: 0.6875rem;
+      --text-sm: 0.8125rem;
+      --text-base: 1rem;
+      --text-lg: 1.25rem;
+      --text-xl: 1.5rem;
+      --text-2xl: 2rem;
+      --text-3xl: 2.5rem;
+      --text-4xl: 3.5rem;
+
+      --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
+      --space-5: 20px; --space-6: 24px; --space-8: 32px; --space-10: 40px;
+      --space-12: 48px; --space-16: 64px; --space-20: 80px; --space-24: 96px;
+
+      --radius-sm: 4px; --radius-md: 8px; --radius-lg: 12px;
+      --radius-xl: 16px; --radius-2xl: 24px; --radius-full: 999px;
+
+      --shadow-sm: 0 1px 2px rgba(28,25,23,0.06);
+      --shadow-md: 0 4px 8px -2px rgba(28,25,23,0.08);
+      --shadow-lg: 0 12px 24px -4px rgba(28,25,23,0.10);
+      --shadow-card: 0 1px 3px rgba(28,25,23,0.04), 0 6px 16px -4px rgba(28,25,23,0.06);
+      --shadow-blueprint: 0 0 0 1px var(--blueprint-line), 0 4px 12px rgba(37,99,235,0.08);
+
+      --btn-fill: #57534E;
+      --btn-fill-hover: #44403C;
+      --btn-outline-border: #C8C2BA;
+
+      --ease-out: cubic-bezier(0.16,1,0.3,1);
+      --ease-spring: cubic-bezier(0.34,1.56,0.64,1);
+      --dur-fast: 200ms; --dur-normal: 300ms;
+
+      --z-canvas:0; --z-toolbar:100; --z-panel:200; --z-topbar:300;
+      --z-tooltip:400; --z-modal:500; --z-toast:600;
+    }
+
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+    html{font-size:16px;scroll-behavior:smooth;-webkit-font-smoothing:antialiased}
+    body{font-family:var(--font-body);color:var(--text-primary);background:var(--surface-primary);line-height:1.6}
+
+    .container{max-width:1200px;margin:0 auto;padding:0 var(--space-8)}
+    .section{padding:var(--space-24) 0}
+    .section-label{font-family:var(--font-mono);font-size:var(--text-xs);font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--blueprint);margin-bottom:var(--space-3)}
+    .section-title{font-family:var(--font-display);font-size:var(--text-3xl);font-weight:800;line-height:1.1;margin-bottom:var(--space-4);font-optical-sizing:auto}
+    .section-desc{font-family:var(--font-body);font-size:var(--text-lg);color:var(--text-secondary);max-width:600px;margin-bottom:var(--space-12)}
+
+    /* Pixel divider (Making Software style) */
+    .pixel-div{text-align:center;padding:var(--space-2) 0;font-size:6px;letter-spacing:3px;color:var(--text-primary);opacity:.12;overflow:hidden;white-space:nowrap;user-select:none}
+
+    /* ===== HERO (Kiln-inspired) ===== */
+    .hero{min-height:100vh;display:flex;flex-direction:column;position:relative;overflow:hidden}
+    .hero-nav{display:flex;justify-content:flex-end;align-items:center;padding:var(--space-6) var(--space-8);gap:var(--space-3)}
+    .nav-pill{font-family:var(--font-mono);font-size:var(--text-xs);padding:var(--space-1) var(--space-3);border:1.5px solid var(--text-primary);border-radius:var(--radius-sm);text-decoration:none;color:var(--text-primary);letter-spacing:.02em;transition:all var(--dur-fast) var(--ease-out)}
+    .nav-pill:hover{background:var(--text-primary);color:var(--surface-primary)}
+    .hero-body{flex:1;display:flex;flex-direction:column;justify-content:flex-start;padding:6vh var(--space-8) 60px;position:relative;z-index:1}
+    .hero-title{font-family:var(--font-display);font-size:clamp(7rem,48vh,48vh);font-weight:900;line-height:.88;letter-spacing:-.04em;font-optical-sizing:auto;animation:fadeUp .8s var(--ease-out) both}
+    .hero-tagline{font-family:var(--font-body);font-size:var(--text-xl);color:var(--text-secondary);margin-top:var(--space-4);max-width:480px;animation:fadeUp .8s var(--ease-out) .15s both}
+
+    /* Blueprint squid — centered technical illustration background */
+    .hero-squid{position:absolute;top:50%;left:50%;transform:translate(-50%,-46%);height:88vh;opacity:.055;pointer-events:none;z-index:0}
+    .hero-squid svg{height:100%;width:auto}
+
+    @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+
+    /* ===== COLOR SYSTEM ===== */
+    .color-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:var(--space-4)}
+    .cg-title{font-family:var(--font-mono);font-size:var(--text-sm);font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--text-secondary);margin:var(--space-8) 0 var(--space-4);padding-bottom:var(--space-2);border-bottom:1px solid var(--surface-deep)}
+    .cg-title:first-child{margin-top:0}
+    .swatch{border-radius:var(--radius-lg);overflow:hidden;background:var(--surface-white);box-shadow:var(--shadow-sm);transition:transform var(--dur-fast) var(--ease-spring)}
+    .swatch:hover{transform:translateY(-2px)}
+    .swatch-color{height:72px}
+    .swatch-info{padding:var(--space-3)}
+    .swatch-name{font-family:var(--font-ui);font-size:var(--text-sm);font-weight:600}
+    .swatch-hex{font-family:var(--font-mono);font-size:var(--text-xs);color:var(--text-tertiary)}
+
+    /* ===== TYPOGRAPHY ===== */
+    .type-card{margin-bottom:var(--space-8);padding:var(--space-8);background:var(--surface-white);border-radius:var(--radius-xl);box-shadow:var(--shadow-card)}
+    .type-label{font-family:var(--font-mono);font-size:var(--text-xs);color:var(--blueprint);text-transform:uppercase;letter-spacing:.1em;margin-bottom:var(--space-2)}
+    .type-meta{font-family:var(--font-mono);font-size:var(--text-xs);color:var(--text-tertiary);margin-top:var(--space-3)}
+
+    /* ===== COMPONENTS ===== */
+    .comp-row{display:flex;gap:var(--space-4);flex-wrap:wrap;align-items:center;margin-bottom:var(--space-6)}
+    .btn{font-family:var(--font-ui);font-size:var(--text-sm);font-weight:600;padding:var(--space-3) var(--space-6);border-radius:var(--radius-md);border:none;cursor:pointer;transition:all var(--dur-fast) var(--ease-spring);display:inline-flex;align-items:center;gap:var(--space-2);text-decoration:none}
+    .btn:active{transform:scale(.97)}
+    .btn-primary{background:var(--btn-fill);color:var(--surface-secondary)}.btn-primary:hover{background:var(--btn-fill-hover)}
+    .btn-secondary{background:var(--surface-secondary);color:var(--btn-fill);border:1.5px solid var(--btn-outline-border)}.btn-secondary:hover{background:var(--btn-fill);color:var(--surface-secondary);border-color:var(--btn-fill)}
+    .btn-blueprint{background:var(--blueprint);color:#fff}.btn-blueprint:hover{background:var(--blueprint-deep)}
+    .btn-ghost{background:transparent;color:var(--text-secondary)}.btn-ghost:hover{background:var(--surface-deep);color:var(--text-primary)}
+    .btn-lg{font-size:var(--text-base);padding:var(--space-4) var(--space-8);border-radius:var(--radius-lg)}
+    .btn-sm{font-size:var(--text-xs);padding:var(--space-2) var(--space-4);border-radius:var(--radius-sm)}
+
+    .input-group{display:flex;flex-direction:column;gap:var(--space-2);min-width:260px}
+    .input-label{font-family:var(--font-ui);font-size:var(--text-sm);font-weight:600}
+    .input{font-family:var(--font-ui);font-size:var(--text-base);padding:var(--space-3) var(--space-4);border:1.5px solid var(--surface-deep);border-radius:var(--radius-md);background:var(--surface-white);color:var(--text-primary);outline:none;transition:border-color var(--dur-fast) var(--ease-out)}
+    .input:focus{border-color:var(--blueprint);box-shadow:0 0 0 3px var(--blueprint-tint)}
+    .input::placeholder{color:var(--text-tertiary)}
+
+    .card{background:var(--surface-white);border-radius:var(--radius-xl);padding:var(--space-8);box-shadow:var(--shadow-card);transition:transform var(--dur-fast) var(--ease-spring),box-shadow var(--dur-fast) var(--ease-out)}
+    .card:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg)}
+    .card-bp{background:var(--surface-white);border:1.5px solid var(--blueprint-line-strong);border-radius:var(--radius-lg);padding:var(--space-6);position:relative}
+    .card-bp::before{content:attr(data-fig);position:absolute;top:var(--space-3);right:var(--space-3);font-family:var(--font-mono);font-size:var(--text-xs);color:var(--blueprint);letter-spacing:.05em}
+
+    .tag{font-family:var(--font-mono);font-size:var(--text-xs);padding:var(--space-1) var(--space-3);border-radius:var(--radius-full);display:inline-block}
+    .tag-default{background:var(--surface-deep);color:var(--text-secondary)}
+    .tag-bp{background:var(--blueprint-tint);color:var(--blueprint);border:1px solid var(--blueprint-line)}
+    .tag-ok{background:rgba(34,197,94,.08);color:#16A34A}
+    .tag-err{background:rgba(239,68,68,.08);color:var(--error)}
+    .progress{font-family:var(--font-mono);font-size:var(--text-sm);color:var(--blueprint);letter-spacing:.05em}
+
+    /* ===== CANVAS WORKSHOP ===== */
+    .canvas-box{position:relative;height:560px;border-radius:var(--radius-2xl);overflow:hidden;background:var(--surface-secondary);border:1.5px solid var(--surface-deep);background-image:linear-gradient(var(--blueprint-line) 1px,transparent 1px),linear-gradient(90deg,var(--blueprint-line) 1px,transparent 1px),linear-gradient(var(--blueprint-tint) 1px,transparent 1px),linear-gradient(90deg,var(--blueprint-tint) 1px,transparent 1px);background-size:80px 80px,80px 80px,20px 20px,20px 20px}
+    .mock-toolbar{position:absolute;bottom:var(--space-6);left:var(--space-6);display:flex;gap:var(--space-2);padding:var(--space-3);background:var(--surface-white);border-radius:var(--radius-lg);box-shadow:var(--shadow-md)}
+    .tool-btn{width:36px;height:36px;border-radius:var(--radius-md);border:none;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;transition:all var(--dur-fast) var(--ease-spring);color:var(--text-secondary)}
+    .tool-btn:hover{background:var(--surface-deep);color:var(--text-primary)}
+    .tool-btn.active{background:var(--blueprint-tint);color:var(--blueprint)}
+    .fig-ann{position:absolute;display:flex;align-items:center;gap:var(--space-2)}
+    .fig-label{font-family:var(--font-mono);font-size:var(--text-xs);color:var(--blueprint);text-transform:uppercase;letter-spacing:.08em;white-space:nowrap}
+    .fig-line{height:1px;background:var(--blueprint-line-strong);min-width:40px}
+    .fig-dot{width:6px;height:6px;border-radius:50%;background:var(--blueprint);flex-shrink:0}
+    .canvas-shape{position:absolute;border-radius:var(--radius-lg)}
+    .mock-presence{position:absolute;top:var(--space-4);right:var(--space-4);display:flex;align-items:center;gap:var(--space-2);padding:var(--space-2) var(--space-3);background:var(--surface-white);border-radius:var(--radius-full);box-shadow:var(--shadow-sm)}
+    .p-avatar{width:28px;height:28px;border-radius:50%;border:2px solid var(--surface-white)}
+    .p-avatar+.p-avatar{margin-left:-8px}
+    .coord{position:absolute;font-family:var(--font-mono);font-size:10px;color:var(--blueprint-light);opacity:.5}
+
+    /* ===== DUAL MODE COMPARISON ===== */
+    .dual-grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-8)}
+    @media(max-width:768px){.dual-grid{grid-template-columns:1fr}.hero-chars{padding:0 2%}.c1,.c2,.c3{transform:scale(.7)}}
+
+    .footer{text-align:center;padding:var(--space-16) 0}
+    .footer-text{font-family:var(--font-mono);font-size:var(--text-xs);color:var(--text-tertiary);letter-spacing:.05em}
+  </style>
+</head>
+<body>
+
+  <!-- ==================== HERO ==================== -->
+  <header class="hero">
+    <nav class="hero-nav">
+      <a class="nav-pill" href="#">@mowo</a>
+      <a class="nav-pill" href="#">github</a>
+      <span class="nav-pill">v2.0</span>
+    </nav>
+    <div class="hero-body">
+      <h1 class="hero-title">MoWo</h1>
+      <p class="hero-tagline">翻开一本活着的创意手册</p>
+    </div>
+    <div class="hero-squid">
+      <svg viewBox="0 0 420 720" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="#2563EB">
+        <!-- === Fins === -->
+        <path d="M128,95 C85,45 65,85 108,155" stroke-width="1.8" fill="none"/>
+        <path d="M292,95 C335,45 355,85 312,155" stroke-width="1.8" fill="none"/>
+
+        <!-- === Mantle (body) === -->
+        <path d="M210,28 C295,28 330,105 330,195 C330,300 312,360 295,390 C272,420 248,430 210,430 C172,430 148,420 125,390 C108,360 90,300 90,195 C90,105 125,28 210,28Z" stroke-width="1.8"/>
+        <!-- Internal pen (gladius) -->
+        <path d="M210,60 L210,410" stroke-width="0.8" stroke-dasharray="6,6" opacity="0.35"/>
+        <!-- Mantle cross-section lines -->
+        <path d="M120,180 C155,170 265,170 300,180" stroke-width="0.6" stroke-dasharray="4,4" opacity="0.3"/>
+        <path d="M110,260 C155,250 265,250 310,260" stroke-width="0.6" stroke-dasharray="4,4" opacity="0.3"/>
+        <path d="M118,340 C160,330 260,330 302,340" stroke-width="0.6" stroke-dasharray="4,4" opacity="0.3"/>
+
+        <!-- === Eyes === -->
+        <ellipse cx="162" cy="235" rx="28" ry="30" stroke-width="1.8"/>
+        <ellipse cx="258" cy="235" rx="28" ry="30" stroke-width="1.8"/>
+        <circle cx="166" cy="233" r="11" stroke-width="1" fill="#2563EB" fill-opacity="0.12"/>
+        <circle cx="262" cy="233" r="11" stroke-width="1" fill="#2563EB" fill-opacity="0.12"/>
+        <!-- Pupil highlight -->
+        <circle cx="170" cy="228" r="4" fill="#2563EB" fill-opacity="0.2"/>
+        <circle cx="266" cy="228" r="4" fill="#2563EB" fill-opacity="0.2"/>
+
+        <!-- === Siphon === -->
+        <path d="M195,380 L195,430 M225,380 L225,430" stroke-width="1" opacity="0.5"/>
+        <path d="M195,430 Q210,445 225,430" stroke-width="1" opacity="0.5"/>
+
+        <!-- === Arms (8) — solid lines === -->
+        <path d="M145,430 C122,485 108,550 105,610 C103,645 100,675 96,710" stroke-width="1.6"/>
+        <path d="M165,435 C150,498 140,560 138,625 C136,660 135,690 134,720" stroke-width="1.5"/>
+        <path d="M185,438 C178,505 174,570 172,635 C171,670 171,700 170,720" stroke-width="1.4"/>
+        <path d="M210,440 C210,510 210,575 210,640 C210,675 210,700 210,720" stroke-width="1.3"/>
+        <path d="M235,438 C242,505 246,570 248,635 C249,670 249,700 250,720" stroke-width="1.4"/>
+        <path d="M255,435 C270,498 280,560 282,625 C284,660 285,690 286,720" stroke-width="1.5"/>
+        <path d="M275,430 C298,485 312,550 315,610 C317,645 320,675 324,710" stroke-width="1.6"/>
+
+        <!-- === Tentacles (2) — dashed, longer, with clubs === -->
+        <path d="M130,428 C95,470 58,540 42,610 C30,660 24,695 20,720" stroke-width="1.8" stroke-dasharray="8,4"/>
+        <path d="M290,428 C325,470 362,540 378,610 C390,660 396,695 400,720" stroke-width="1.8" stroke-dasharray="8,4"/>
+        <!-- Tentacle clubs -->
+        <ellipse cx="22" cy="710" rx="10" ry="18" stroke-width="1.2" transform="rotate(-8,22,710)"/>
+        <ellipse cx="398" cy="710" rx="10" ry="18" stroke-width="1.2" transform="rotate(8,398,710)"/>
+
+        <!-- === Suckers (dots along arms) === -->
+        <circle cx="118" cy="530" r="3" fill="#2563EB" fill-opacity="0.2"/>
+        <circle cx="112" cy="570" r="2.5" fill="#2563EB" fill-opacity="0.2"/>
+        <circle cx="108" cy="610" r="2" fill="#2563EB" fill-opacity="0.18"/>
+        <circle cx="302" cy="530" r="3" fill="#2563EB" fill-opacity="0.2"/>
+        <circle cx="308" cy="570" r="2.5" fill="#2563EB" fill-opacity="0.2"/>
+        <circle cx="312" cy="610" r="2" fill="#2563EB" fill-opacity="0.18"/>
+        <circle cx="210" cy="520" r="2" fill="#2563EB" fill-opacity="0.15"/>
+        <circle cx="210" cy="570" r="2" fill="#2563EB" fill-opacity="0.15"/>
+
+        <!-- === Annotation labels === -->
+        <!-- Fin -->
+        <line x1="310" y1="90" x2="370" y2="60" stroke-width="0.7" opacity="0.55"/>
+        <circle cx="370" cy="60" r="2" fill="#2563EB" fill-opacity="0.4"/>
+        <text x="378" y="64" font-family="'JetBrains Mono',monospace" font-size="9" fill="#2563EB" opacity="0.55" letter-spacing="0.5">FIN</text>
+        <!-- Eye -->
+        <line x1="290" y1="235" x2="365" y2="235" stroke-width="0.7" opacity="0.55"/>
+        <circle cx="365" cy="235" r="2" fill="#2563EB" fill-opacity="0.4"/>
+        <text x="373" y="238" font-family="'JetBrains Mono',monospace" font-size="9" fill="#2563EB" opacity="0.55" letter-spacing="0.5">EYE</text>
+        <!-- Mantle -->
+        <line x1="90" y1="195" x2="30" y2="195" stroke-width="0.7" opacity="0.55"/>
+        <circle cx="30" cy="195" r="2" fill="#2563EB" fill-opacity="0.4"/>
+        <text x="0" y="185" font-family="'JetBrains Mono',monospace" font-size="9" fill="#2563EB" opacity="0.55" letter-spacing="0.5">MANTLE</text>
+        <!-- Siphon -->
+        <line x1="230" y1="440" x2="365" y2="415" stroke-width="0.7" opacity="0.55"/>
+        <circle cx="365" cy="415" r="2" fill="#2563EB" fill-opacity="0.4"/>
+        <text x="373" y="418" font-family="'JetBrains Mono',monospace" font-size="9" fill="#2563EB" opacity="0.55" letter-spacing="0.5">SIPHON</text>
+        <!-- Arms -->
+        <line x1="286" y1="625" x2="365" y2="600" stroke-width="0.7" opacity="0.55"/>
+        <circle cx="365" cy="600" r="2" fill="#2563EB" fill-opacity="0.4"/>
+        <text x="373" y="603" font-family="'JetBrains Mono',monospace" font-size="9" fill="#2563EB" opacity="0.55" letter-spacing="0.5">ARMS ×8</text>
+        <!-- Tentacle -->
+        <line x1="38" y1="650" x2="0" y2="630" stroke-width="0.7" opacity="0.55"/>
+        <text x="0" y="622" font-family="'JetBrains Mono',monospace" font-size="9" fill="#2563EB" opacity="0.55" letter-spacing="0.5">TENTACLE</text>
+        <!-- Gladius -->
+        <line x1="210" y1="60" x2="365" y2="145" stroke-width="0.7" opacity="0.4" stroke-dasharray="3,3"/>
+        <text x="373" y="148" font-family="'JetBrains Mono',monospace" font-size="9" fill="#2563EB" opacity="0.4" letter-spacing="0.5">GLADIUS</text>
+      </svg>
+    </div>
+  </header>
+
+  <div class="pixel-div">◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼</div>
+
+  <!-- ==================== PHILOSOPHY ==================== -->
+  <section class="section">
+    <div class="container">
+      <span class="section-label">[FIG-001] Design Philosophy</span>
+      <h2 class="section-title">从"蜡笔涂鸦簿"<br>到"创意工坊手册"</h2>
+      <p class="section-desc">融合 Kiln 的温暖角色美学与 Making Software 的蓝图技术排版，创造"精装创意手册"视觉语言。</p>
+
+      <div class="dual-grid">
+        <div class="card-bp" data-fig="FIG-001a">
+          <h3 style="font-family:var(--font-display);font-size:var(--text-xl);font-weight:700;margin-bottom:var(--space-3)">封面模式 · Cover</h3>
+          <p style="color:var(--text-secondary);font-size:var(--text-sm)">首页/落地页 — 大胆编辑排版 + 温暖角色插画 + 极简导航</p>
+          <div style="display:flex;gap:var(--space-2);margin-top:var(--space-4)">
+            <span class="tag tag-default">Kiln 启发</span>
+            <span class="tag tag-bp">角色驱动</span>
+          </div>
+        </div>
+        <div class="card-bp" data-fig="FIG-001b">
+          <h3 style="font-family:var(--font-display);font-size:var(--text-xl);font-weight:700;margin-bottom:var(--space-3)">工坊模式 · Workshop</h3>
+          <p style="color:var(--text-secondary);font-size:var(--text-sm)">画布/房间 — 蓝图网格背景 + 图注标签 + 等宽技术标注</p>
+          <div style="display:flex;gap:var(--space-2);margin-top:var(--space-4)">
+            <span class="tag tag-default">Making Software 启发</span>
+            <span class="tag tag-bp">蓝图工坊</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="pixel-div">◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼</div>
+
+  <!-- ==================== COLORS ==================== -->
+  <section class="section">
+    <div class="container">
+      <span class="section-label">[FIG-002] Color System</span>
+      <h2 class="section-title">色彩系统</h2>
+      <p class="section-desc">暖奶油底色 + 蓝图蓝功能色 + 角色暖色点缀</p>
+
+      <h4 class="cg-title">Surfaces · 表面</h4>
+      <div class="color-grid">
+        <div class="swatch"><div class="swatch-color" style="background:#F5F0E8"></div><div class="swatch-info"><div class="swatch-name">Primary</div><div class="swatch-hex">#F5F0E8</div></div></div>
+        <div class="swatch"><div class="swatch-color" style="background:#FAF8F4"></div><div class="swatch-info"><div class="swatch-name">Secondary</div><div class="swatch-hex">#FAF8F4</div></div></div>
+        <div class="swatch"><div class="swatch-color" style="background:#EBE4D8"></div><div class="swatch-info"><div class="swatch-name">Deep</div><div class="swatch-hex">#EBE4D8</div></div></div>
+        <div class="swatch"><div class="swatch-color" style="background:#1C1917"></div><div class="swatch-info"><div class="swatch-name">Dark</div><div class="swatch-hex">#1C1917</div></div></div>
+      </div>
+
+      <h4 class="cg-title">Blueprint · 蓝图</h4>
+      <div class="color-grid">
+        <div class="swatch"><div class="swatch-color" style="background:#2563EB"></div><div class="swatch-info"><div class="swatch-name">Blueprint</div><div class="swatch-hex">#2563EB</div></div></div>
+        <div class="swatch"><div class="swatch-color" style="background:#1D4ED8"></div><div class="swatch-info"><div class="swatch-name">Deep</div><div class="swatch-hex">#1D4ED8</div></div></div>
+        <div class="swatch"><div class="swatch-color" style="background:#93C5FD"></div><div class="swatch-info"><div class="swatch-name">Light</div><div class="swatch-hex">#93C5FD</div></div></div>
+      </div>
+
+      <h4 class="cg-title">Characters · 角色</h4>
+      <div class="color-grid">
+        <div class="swatch"><div class="swatch-color" style="background:#6AB89D"></div><div class="swatch-info"><div class="swatch-name">Green</div><div class="swatch-hex">#6AB89D</div></div></div>
+        <div class="swatch"><div class="swatch-color" style="background:#F0B4A8"></div><div class="swatch-info"><div class="swatch-name">Coral</div><div class="swatch-hex">#F0B4A8</div></div></div>
+        <div class="swatch"><div class="swatch-color" style="background:#F0A468"></div><div class="swatch-info"><div class="swatch-name">Amber</div><div class="swatch-hex">#F0A468</div></div></div>
+      </div>
+
+      <h4 class="cg-title">Crayons · 画笔色板</h4>
+      <div class="color-grid">
+        <div class="swatch"><div class="swatch-color" style="background:#E54D4D"></div><div class="swatch-info"><div class="swatch-name">Red</div><div class="swatch-hex">#E54D4D</div></div></div>
+        <div class="swatch"><div class="swatch-color" style="background:#F0853C"></div><div class="swatch-info"><div class="swatch-name">Orange</div><div class="swatch-hex">#F0853C</div></div></div>
+        <div class="swatch"><div class="swatch-color" style="background:#F2C94C"></div><div class="swatch-info"><div class="swatch-name">Yellow</div><div class="swatch-hex">#F2C94C</div></div></div>
+        <div class="swatch"><div class="swatch-color" style="background:#4CAF6F"></div><div class="swatch-info"><div class="swatch-name">Green</div><div class="swatch-hex">#4CAF6F</div></div></div>
+        <div class="swatch"><div class="swatch-color" style="background:#4A90D9"></div><div class="swatch-info"><div class="swatch-name">Blue</div><div class="swatch-hex">#4A90D9</div></div></div>
+        <div class="swatch"><div class="swatch-color" style="background:#8B6FC0"></div><div class="swatch-info"><div class="swatch-name">Purple</div><div class="swatch-hex">#8B6FC0</div></div></div>
+        <div class="swatch"><div class="swatch-color" style="background:#E06B8D"></div><div class="swatch-info"><div class="swatch-name">Pink</div><div class="swatch-hex">#E06B8D</div></div></div>
+        <div class="swatch"><div class="swatch-color" style="background:#4DB6AC"></div><div class="swatch-info"><div class="swatch-name">Teal</div><div class="swatch-hex">#4DB6AC</div></div></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="pixel-div">◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼</div>
+
+  <!-- ==================== TYPOGRAPHY ==================== -->
+  <section class="section">
+    <div class="container">
+      <span class="section-label">[FIG-003] Typography</span>
+      <h2 class="section-title">排版系统</h2>
+      <p class="section-desc">五层字体架构：编辑衬线 + 正文衬线 + 功能无衬线 + 技术等宽 + 画布手写</p>
+
+      <div class="type-card">
+        <div class="type-label">Display — Fraunces</div>
+        <div style="font-family:var(--font-display);font-size:var(--text-4xl);font-weight:900;line-height:1.1;font-optical-sizing:auto">MoWo — 翻开一本活着的创意手册</div>
+        <div class="type-meta">Logo、英雄标题、页面标题 | wght 700–900</div>
+      </div>
+
+      <div class="type-card">
+        <div class="type-label">Body — Source Serif 4</div>
+        <div style="font-family:var(--font-body);font-size:var(--text-lg);line-height:1.7;color:var(--text-secondary)">每个人都有一个独一无二的涂鸦世界。在 MoWo 中，你可以创建房间、绘制图形、为它们赋予行为和生命，然后通过传送门将不同的世界连接在一起。这不是又一个绘图工具——这是一本会呼吸的创意手册。</div>
+        <div class="type-meta">正文、描述、说明文字 | wght 400–600</div>
+      </div>
+
+      <div class="type-card">
+        <div class="type-label">UI — DM Sans</div>
+        <div style="font-family:var(--font-ui);font-size:var(--text-base);font-weight:500;display:flex;gap:var(--space-8);flex-wrap:wrap">
+          <span>创建房间</span><span>保存草稿</span><span>发布到世界</span>
+          <span style="font-weight:700">确认提交</span>
+          <span style="color:var(--text-tertiary)">取消操作</span>
+        </div>
+        <div class="type-meta">按钮、表单标签、导航、UI 控件 | wght 400–700</div>
+      </div>
+
+      <div class="type-card">
+        <div class="type-label">Mono — JetBrains Mono</div>
+        <div style="font-family:var(--font-mono);font-size:var(--text-sm);display:flex;flex-direction:column;gap:var(--space-2);color:var(--blueprint)">
+          <span>[FIG-001] CANVAS VIEWPORT</span>
+          <span>x: 1024  y: 768  zoom: 1.5x</span>
+          <span>████████████░░░░░░░░ 60%</span>
+          <span style="color:var(--text-tertiary)">room_id: abc-123 | shapes: 42 | portals: 3</span>
+        </div>
+        <div class="type-meta">图注标签、坐标、进度条、技术数据 | wght 300–600</div>
+      </div>
+
+      <div class="type-card">
+        <div class="type-label">Hand — Caveat (Canvas Only)</div>
+        <div style="font-family:var(--font-hand);font-size:var(--text-2xl);color:var(--char-green)">这是画布上的手写文字 ✧</div>
+        <div class="type-meta">仅限画布内手绘文本，不用于 UI | wght 400–700</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="pixel-div">◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼</div>
+
+  <!-- ==================== COMPONENTS ==================== -->
+  <section class="section">
+    <div class="container">
+      <span class="section-label">[FIG-004] Components</span>
+      <h2 class="section-title">组件系统</h2>
+      <p class="section-desc">精致而不冰冷，温暖而不幼稚</p>
+
+      <h4 class="cg-title">Buttons · 按钮</h4>
+      <div class="comp-row">
+        <button class="btn btn-primary btn-lg">创建房间</button>
+        <button class="btn btn-secondary btn-lg">了解更多</button>
+        <button class="btn btn-blueprint">蓝图操作</button>
+        <button class="btn btn-ghost">取消</button>
+      </div>
+      <div class="comp-row">
+        <button class="btn btn-primary">常规按钮</button>
+        <button class="btn btn-secondary">次要按钮</button>
+        <button class="btn btn-primary btn-sm">小号</button>
+        <button class="btn btn-blueprint btn-sm">蓝图小号</button>
+      </div>
+
+      <h4 class="cg-title">Inputs · 输入框</h4>
+      <div class="comp-row" style="align-items:flex-end">
+        <div class="input-group">
+          <label class="input-label">房间名称</label>
+          <input class="input" type="text" placeholder="我的涂鸦世界">
+        </div>
+        <div class="input-group">
+          <label class="input-label">Handle</label>
+          <input class="input" type="text" value="@chihoseck">
+        </div>
+      </div>
+
+      <h4 class="cg-title">Cards · 卡片</h4>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:var(--space-6)">
+        <div class="card">
+          <div style="font-family:var(--font-display);font-size:var(--text-xl);font-weight:700;margin-bottom:var(--space-3)">标准卡片</div>
+          <p style="color:var(--text-secondary);font-size:var(--text-sm)">柔和阴影 + 圆角，悬停时微微上浮。</p>
+        </div>
+        <div class="card-bp" data-fig="FIG-004a">
+          <div style="font-family:var(--font-display);font-size:var(--text-xl);font-weight:700;margin-bottom:var(--space-3);color:var(--blueprint-deep)">蓝图卡片</div>
+          <p style="color:var(--text-secondary);font-size:var(--text-sm)">蓝图边框 + 图注标签，工坊模式专用。</p>
+        </div>
+        <div class="card" style="background:var(--char-green)">
+          <div style="font-family:var(--font-display);font-size:var(--text-xl);font-weight:700;margin-bottom:var(--space-3)">角色卡片</div>
+          <p style="font-size:var(--text-sm);opacity:.85">使用角色色彩，温暖而有个性。</p>
+        </div>
+      </div>
+
+      <h4 class="cg-title">Tags & Progress · 标签 & 进度</h4>
+      <div class="comp-row">
+        <span class="tag tag-default">默认</span>
+        <span class="tag tag-bp">蓝图</span>
+        <span class="tag tag-ok">在线</span>
+        <span class="tag tag-err">离线</span>
+      </div>
+      <div class="comp-row">
+        <span class="progress">████████████░░░░░░░░ 60%</span>
+        <span class="progress">████████████████████ 100%</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="pixel-div">◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼</div>
+
+  <!-- ==================== CANVAS WORKSHOP ==================== -->
+  <section class="section">
+    <div class="container">
+      <span class="section-label">[FIG-005] Workshop Mode</span>
+      <h2 class="section-title">工坊模式预览</h2>
+      <p class="section-desc">蓝图网格 + 图注标签 + 浮动工具栏 — 创作如翻阅技术手册般清晰有序</p>
+
+      <div class="canvas-box">
+        <div class="coord" style="top:8px;left:12px">0, 0</div>
+        <div class="coord" style="top:8px;right:12px">1920, 0</div>
+        <div class="coord" style="bottom:8px;left:12px">0, 1080</div>
+
+        <div class="canvas-shape" style="top:120px;left:200px;width:180px;height:120px;background:var(--char-green);opacity:.8;border-radius:50%"></div>
+        <div class="canvas-shape" style="top:200px;left:500px;width:160px;height:100px;background:var(--char-coral);opacity:.8"></div>
+        <div class="canvas-shape" style="top:280px;right:220px;width:140px;height:140px;background:var(--char-amber);opacity:.8;border-radius:50%"></div>
+
+        <div class="fig-ann" style="top:100px;left:200px">
+          <div class="fig-dot"></div><div class="fig-line" style="width:60px"></div>
+          <span class="fig-label">FIG-001 · Shape</span>
+        </div>
+        <div class="fig-ann" style="top:180px;left:500px">
+          <div class="fig-dot"></div><div class="fig-line" style="width:80px"></div>
+          <span class="fig-label">FIG-002 · Behavior</span>
+        </div>
+        <div class="fig-ann" style="top:260px;right:380px">
+          <span class="fig-label">FIG-003 · Portal</span>
+          <div class="fig-line" style="width:50px"></div><div class="fig-dot"></div>
+        </div>
+
+        <div class="mock-presence">
+          <div class="p-avatar" style="background:var(--char-green)"></div>
+          <div class="p-avatar" style="background:var(--char-coral)"></div>
+          <div class="p-avatar" style="background:var(--char-amber)"></div>
+          <span style="font-family:var(--font-mono);font-size:11px;color:var(--text-tertiary);margin-left:4px">3 online</span>
+        </div>
+
+        <div class="mock-toolbar">
+          <button class="tool-btn active" title="Pen">&#9998;</button>
+          <button class="tool-btn" title="Rect">&#9645;</button>
+          <button class="tool-btn" title="Circle">&#9675;</button>
+          <button class="tool-btn" title="Select">&#10039;</button>
+          <button class="tool-btn" title="Eraser">&#9676;</button>
+          <div style="width:1px;background:var(--surface-deep);margin:4px 2px"></div>
+          <div style="display:flex;gap:4px;align-items:center">
+            <div style="width:20px;height:20px;border-radius:50%;background:var(--crayon-blue);border:2px solid white;box-shadow:0 0 0 1px var(--surface-deep)"></div>
+            <div style="width:16px;height:16px;border-radius:50%;background:var(--crayon-red)"></div>
+            <div style="width:16px;height:16px;border-radius:50%;background:var(--crayon-green)"></div>
+          </div>
+        </div>
+
+        <div style="position:absolute;top:var(--space-4);left:var(--space-4);font-family:var(--font-mono);font-size:10px;color:var(--blueprint);background:rgba(255,255,255,.9);padding:4px 8px;border-radius:var(--radius-sm);border:1px solid var(--blueprint-line)">
+          WORKSHOP MODE · ROOM @chihoseck
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="pixel-div">◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼◼</div>
+
+  <!-- ==================== V1 vs V2 ==================== -->
+  <section class="section">
+    <div class="container">
+      <span class="section-label">[FIG-006] Migration</span>
+      <h2 class="section-title">v1 → v2 对照</h2>
+      <table style="width:100%;border-collapse:collapse;font-family:var(--font-ui);font-size:var(--text-sm)">
+        <thead>
+          <tr style="border-bottom:2px solid var(--surface-deep);text-align:left">
+            <th style="padding:var(--space-3) var(--space-4);font-weight:700;width:25%">维度</th>
+            <th style="padding:var(--space-3) var(--space-4);color:var(--text-tertiary)">v1 Paper &amp; Crayon</th>
+            <th style="padding:var(--space-3) var(--space-4);color:var(--blueprint)">v2 Workshop Manual</th>
+          </tr>
+        </thead>
+        <tbody style="color:var(--text-secondary)">
+          <tr style="border-bottom:1px solid var(--surface-deep)"><td style="padding:var(--space-3) var(--space-4);font-weight:600;color:var(--text-primary)">Display 字体</td><td style="padding:var(--space-3) var(--space-4)">Caveat (手写体)</td><td style="padding:var(--space-3) var(--space-4)">Fraunces (编辑衬线)</td></tr>
+          <tr style="border-bottom:1px solid var(--surface-deep)"><td style="padding:var(--space-3) var(--space-4);font-weight:600;color:var(--text-primary)">Body 字体</td><td style="padding:var(--space-3) var(--space-4)">Patrick Hand (漫画体)</td><td style="padding:var(--space-3) var(--space-4)">Source Serif 4 (正文衬线)</td></tr>
+          <tr style="border-bottom:1px solid var(--surface-deep)"><td style="padding:var(--space-3) var(--space-4);font-weight:600;color:var(--text-primary)">功能色</td><td style="padding:var(--space-3) var(--space-4)">蜡笔多色</td><td style="padding:var(--space-3) var(--space-4)">蓝图蓝 #2563EB</td></tr>
+          <tr style="border-bottom:1px solid var(--surface-deep)"><td style="padding:var(--space-3) var(--space-4);font-weight:600;color:var(--text-primary)">圆角</td><td style="padding:var(--space-3) var(--space-4)">有机抖动 (255px/15px)</td><td style="padding:var(--space-3) var(--space-4)">精致几何 (8–24px)</td></tr>
+          <tr style="border-bottom:1px solid var(--surface-deep)"><td style="padding:var(--space-3) var(--space-4);font-weight:600;color:var(--text-primary)">阴影</td><td style="padding:var(--space-3) var(--space-4)">硬偏移 3px 3px</td><td style="padding:var(--space-3) var(--space-4)">柔和扩散 blur</td></tr>
+          <tr style="border-bottom:1px solid var(--surface-deep)"><td style="padding:var(--space-3) var(--space-4);font-weight:600;color:var(--text-primary)">动效</td><td style="padding:var(--space-3) var(--space-4)">抖动 wiggle</td><td style="padding:var(--space-3) var(--space-4)">呼吸 breathe + 弹性</td></tr>
+          <tr><td style="padding:var(--space-3) var(--space-4);font-weight:600;color:var(--text-primary)">网格</td><td style="padding:var(--space-3) var(--space-4)">点阵 / 方格纸</td><td style="padding:var(--space-3) var(--space-4)">蓝图工程网格</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <p class="footer-text">[FIG-END] MOWO DESIGN SYSTEM V2 — WORKSHOP MANUAL</p>
+    <p class="footer-text" style="margin-top:var(--space-2)">░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░</p>
+  </footer>
+
+</body>
+</html>

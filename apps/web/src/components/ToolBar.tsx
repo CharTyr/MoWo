@@ -1,6 +1,8 @@
-import { useState, useSyncExternalStore } from 'react';
+import { useSyncExternalStore } from 'react';
 import { toolStore, type ToolType } from '../store/toolStore';
 import { undoRedo } from '../engine/UndoRedo';
+import { clearCanvas, mergeSelectedShapes } from '../engine/tools';
+import { selectionStore } from '../store/selectionStore';
 
 const TOOLS: { id: ToolType; label: string; key: string }[] = [
   { id: 'select', label: 'V', key: 'v' },
@@ -12,7 +14,7 @@ const TOOLS: { id: ToolType; label: string; key: string }[] = [
 ];
 
 const COLORS = [
-  '#2D2926', '#6B5E54', '#A69888', '#D4C8BC', '#FFF8F0', // Row 1 (基础)
+  '#1C1917', '#57534E', '#A8A29E', '#D6D3D1', '#F5F0E8', // Row 1 (base tones)
   '#D94F4F', '#E8873C', '#F2C94C', '#E06B8D', '#C74B8A', // Row 2 (暖色)
   '#4A90D9', '#5BAE7C', '#8B6FC0', '#4DB6AC', '#5C7AEA', // Row 3 (冷色)
   '#F4A4B8', '#F9D09B', '#A8D8B9', '#A4C4E8', '#C4AAD8'  // Row 4 (柔和)
@@ -30,8 +32,11 @@ export function ToolBar() {
   const strokeColor = useToolStore((s) => s.strokeColor);
   const strokeWidth = useToolStore((s) => s.strokeWidth);
   const wiggleEnabled = useToolStore((s) => s.wiggleEnabled);
-  const fillColor = useToolStore((s) => s.fillColor);
-
+  const eraserMode = useToolStore((s) => s.eraserMode);
+  const selectedCount = useSyncExternalStore(
+    selectionStore.subscribe,
+    () => selectionStore.getState().selectedIds.size,
+  );
   return (
     <div className="sketchy-card" style={styles.container}>
       {/* Tool buttons */}
@@ -87,6 +92,31 @@ export function ToolBar() {
         />
       </div>
 
+      {activeTool === 'eraser' ? (
+        <div style={styles.section}>
+          <button
+            onClick={() => toolStore.getState().setEraserMode('shape')}
+            style={{
+              ...styles.modeBtn,
+              ...(eraserMode === 'shape' ? styles.modeBtnActive : {}),
+            }}
+            title="整条删除"
+          >
+            整条
+          </button>
+          <button
+            onClick={() => toolStore.getState().setEraserMode('brush')}
+            style={{
+              ...styles.modeBtn,
+              ...(eraserMode === 'brush' ? styles.modeBtnActive : {}),
+            }}
+            title="按笔刷擦除"
+          >
+            笔刷
+          </button>
+        </div>
+      ) : null}
+
       {/* Wiggle toggle */}
       <div style={styles.section}>
         <label style={styles.label}>
@@ -100,6 +130,26 @@ export function ToolBar() {
       </div>
 
       {/* Divider */}
+      <div style={styles.divider} />
+
+      <div style={styles.section}>
+        <button
+          onClick={() => mergeSelectedShapes()}
+          style={styles.actionBtn}
+          disabled={selectedCount < 2}
+          title="合并选中物件"
+        >
+          合并
+        </button>
+        <button
+          onClick={() => clearCanvas()}
+          style={styles.actionBtnDanger}
+          title="清空画布"
+        >
+          清空
+        </button>
+      </div>
+
       <div style={styles.divider} />
 
       {/* Undo/Redo */}
@@ -141,37 +191,81 @@ const styles: Record<string, React.CSSProperties> = {
     background: 'transparent',
     cursor: 'pointer',
     fontSize: 'var(--text-lg)',
-    fontFamily: 'var(--font-body)',
+    fontFamily: 'var(--font-ui)',
+    borderRadius: 'var(--radius-md)',
+    color: 'var(--text-secondary)',
+    transition: 'all var(--dur-fast) var(--ease-out)',
   },
   toolBtnActive: {
-    background: 'var(--crayon-blue-soft)',
+    background: 'var(--blueprint-tint)',
+    color: 'var(--blueprint)',
   },
   colorBtn: {
     width: 18,
     height: 18,
     borderRadius: '50%',
-    border: '1.5px solid var(--ink-faint)',
+    border: '1.5px solid var(--surface-deep)',
     cursor: 'pointer',
     padding: 0,
+    transition: 'transform var(--dur-fast) var(--ease-spring)',
   },
   colorBtnActive: {
     transform: 'scale(1.2)',
-    borderColor: 'var(--ink)',
+    borderColor: 'var(--text-primary)',
   },
   divider: {
     width: '100%',
     height: 1,
-    background: 'var(--ink-faint)',
-    opacity: 0.3,
+    background: 'var(--surface-deep)',
   },
   label: {
     fontSize: 'var(--text-xs)',
-    color: 'var(--ink-soft)',
-    fontFamily: 'var(--font-ui)',
-    fontWeight: 'bold',
+    color: 'var(--text-secondary)',
+    fontFamily: 'var(--font-mono)',
+    fontWeight: 500,
   },
   slider: {
     width: '100%',
-    accentColor: 'var(--crayon-blue)',
+    accentColor: 'var(--blueprint)',
+  },
+  modeBtn: {
+    minWidth: 48,
+    height: 28,
+    borderRadius: 'var(--radius-full)',
+    border: '1px solid var(--surface-deep)',
+    background: 'rgba(255,255,255,0.84)',
+    color: 'var(--text-secondary)',
+    cursor: 'pointer',
+    fontFamily: 'var(--font-ui)',
+    fontSize: 'var(--text-xs)',
+  },
+  modeBtnActive: {
+    background: 'var(--blueprint-tint)',
+    color: 'var(--blueprint)',
+    borderColor: 'var(--blueprint-line-strong)',
+  },
+  actionBtn: {
+    minWidth: 48,
+    height: 30,
+    borderRadius: 'var(--radius-full)',
+    border: '1px solid var(--surface-deep)',
+    background: 'rgba(255,255,255,0.9)',
+    color: 'var(--text-primary)',
+    cursor: 'pointer',
+    fontFamily: 'var(--font-ui)',
+    fontSize: 'var(--text-xs)',
+    fontWeight: 700,
+  },
+  actionBtnDanger: {
+    minWidth: 48,
+    height: 30,
+    borderRadius: 'var(--radius-full)',
+    border: '1px solid rgba(220,38,38,0.25)',
+    background: 'rgba(220,38,38,0.08)',
+    color: '#B91C1C',
+    cursor: 'pointer',
+    fontFamily: 'var(--font-ui)',
+    fontSize: 'var(--text-xs)',
+    fontWeight: 700,
   },
 };

@@ -51,12 +51,12 @@ export function UIErrorFallback({ error, reset }: { error: Error; reset: () => v
 }
 
 const styles: Record<string, React.CSSProperties> = {
-  container: { display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100%', fontFamily: '"Patrick Hand", cursive, sans-serif' },
-  title: { color: '#e44' },
-  msg: { color: '#666', fontSize: 14 },
-  actions: { display: 'flex', gap: 8 },
-  btn: { padding: '8px 16px', background: '#4A90D9', color: '#fff', border: 'none', borderRadius: 8, cursor: 'pointer' },
-  btnSecondary: { padding: '8px 16px', background: '#eee', color: '#333', border: 'none', borderRadius: 8, cursor: 'pointer' },
-  toast: { position: 'fixed', bottom: 16, left: '50%', transform: 'translateX(-50%)', background: '#e44', color: '#fff', padding: '8px 16px', borderRadius: 8, display: 'flex', alignItems: 'center', gap: 8, zIndex: 300, fontFamily: '"Patrick Hand", cursive, sans-serif' },
-  toastBtn: { background: 'rgba(255,255,255,0.2)', color: '#fff', border: 'none', borderRadius: 4, padding: '2px 8px', cursor: 'pointer' },
+  container: { display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100%', fontFamily: '"DM Sans", system-ui, sans-serif' },
+  title: { color: 'var(--error)' },
+  msg: { color: 'var(--text-secondary)', fontSize: 'var(--text-sm)' },
+  actions: { display: 'flex', gap: 'var(--space-2)' },
+  btn: { padding: 'var(--space-2) var(--space-4)', background: 'var(--btn-fill)', color: 'var(--surface-secondary)', border: 'none', borderRadius: 'var(--radius-md)', cursor: 'pointer', fontFamily: '"DM Sans", system-ui, sans-serif' },
+  btnSecondary: { padding: 'var(--space-2) var(--space-4)', background: 'var(--surface-deep)', color: 'var(--text-primary)', border: 'none', borderRadius: 'var(--radius-md)', cursor: 'pointer' },
+  toast: { position: 'fixed', bottom: 'var(--space-4)', left: '50%', transform: 'translateX(-50%)', background: 'var(--error)', color: '#fff', padding: 'var(--space-2) var(--space-4)', borderRadius: 'var(--radius-md)', display: 'flex', alignItems: 'center', gap: 'var(--space-2)', zIndex: 'var(--z-toast)', fontFamily: '"DM Sans", system-ui, sans-serif' },
+  toastBtn: { background: 'rgba(255,255,255,0.2)', color: '#fff', border: 'none', borderRadius: 'var(--radius-sm)', padding: '2px var(--space-2)', cursor: 'pointer' },
 };

@@ -33,7 +33,7 @@ export function RequireAvatar({ children }: { children: ReactNode }) {
 
 function LoadingSpinner() {
   return (
-    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100vh', fontFamily: '"Patrick Hand", cursive, sans-serif' }}>
+    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100vh', fontFamily: '"DM Sans", system-ui, sans-serif' }}>
       <p>Loading...</p>
     </div>
   );

@@ -54,6 +54,8 @@ export class CanvasEngine {
   private frameShapes: ShapeV1[] = [];
   private frameSelectedIds = new Set<string>();
   private frameVisitors: EngineState['visitorAvatars'] = [];
+  private previewShape: ShapeV1 | null = null;
+  private selectionMarquee: { x: number; y: number; width: number; height: number } | null = null;
 
   constructor(options: CanvasEngineOptions) {
     this.canvas = options.canvas;
@@ -110,6 +112,39 @@ export class CanvasEngine {
     return this.hitTester.hitTest(world.x, world.y);
   }
 
+  /** Convert viewport client coordinates to canvas-local screen coordinates */
+  getCanvasPoint(clientX: number, clientY: number): { x: number; y: number } {
+    const rect = this.canvas.getBoundingClientRect();
+    return {
+      x: clientX - rect.left,
+      y: clientY - rect.top,
+    };
+  }
+
+  /** Convert viewport client coordinates to world coordinates */
+  getWorldPoint(clientX: number, clientY: number): { x: number; y: number } {
+    const point = this.getCanvasPoint(clientX, clientY);
+    return this.camera.screenToWorld(point.x, point.y);
+  }
+
+  /** Hit test using viewport client coordinates */
+  hitTestClient(clientX: number, clientY: number): ShapeV1 | null {
+    const point = this.getCanvasPoint(clientX, clientY);
+    return this.hitTestAt(point.x, point.y);
+  }
+
+  queryRect(minX: number, minY: number, maxX: number, maxY: number): ShapeV1[] {
+    return this.hitTester.queryRect(minX, minY, maxX, maxY);
+  }
+
+  setPreviewShape(shape: ShapeV1 | null): void {
+    this.previewShape = shape;
+  }
+
+  setSelectionMarquee(rect: { x: number; y: number; width: number; height: number } | null): void {
+    this.selectionMarquee = rect;
+  }
+
   // ── Render loop ──
 
   private loop = (): void => {
@@ -138,21 +173,45 @@ export class CanvasEngine {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
 
-    // ── Grid Background (Dot Grid) ──
+    // ── Grid Background (Blueprint Grid) ──
     ctx.save();
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     this.camera.applyTransform(ctx);
     const visibleBounds = this.camera.getVisibleBounds();
-    const dotSpacing = 20;
-    const startX = Math.floor(visibleBounds.minX / dotSpacing) * dotSpacing;
-    const startY = Math.floor(visibleBounds.minY / dotSpacing) * dotSpacing;
-    ctx.fillStyle = '#A6988840'; // --ink-faint with opacity
-    for (let x = startX; x <= visibleBounds.maxX; x += dotSpacing) {
-      for (let y = startY; y <= visibleBounds.maxY; y += dotSpacing) {
-        ctx.beginPath();
-        ctx.arc(x, y, 1, 0, Math.PI * 2);
-        ctx.fill();
-      }
+    const minorSpacing = 20;
+    const majorSpacing = 80;
+    const startMinorX = Math.floor(visibleBounds.minX / minorSpacing) * minorSpacing;
+    const startMinorY = Math.floor(visibleBounds.minY / minorSpacing) * minorSpacing;
+    const startMajorX = Math.floor(visibleBounds.minX / majorSpacing) * majorSpacing;
+    const startMajorY = Math.floor(visibleBounds.minY / majorSpacing) * majorSpacing;
+
+    ctx.strokeStyle = '#2563EB0f';
+    ctx.lineWidth = 1 / this.camera.zoom;
+    for (let x = startMinorX; x <= visibleBounds.maxX; x += minorSpacing) {
+      ctx.beginPath();
+      ctx.moveTo(x, visibleBounds.minY);
+      ctx.lineTo(x, visibleBounds.maxY);
+      ctx.stroke();
+    }
+    for (let y = startMinorY; y <= visibleBounds.maxY; y += minorSpacing) {
+      ctx.beginPath();
+      ctx.moveTo(visibleBounds.minX, y);
+      ctx.lineTo(visibleBounds.maxX, y);
+      ctx.stroke();
+    }
+
+    ctx.strokeStyle = '#2563EB26';
+    for (let x = startMajorX; x <= visibleBounds.maxX; x += majorSpacing) {
+      ctx.beginPath();
+      ctx.moveTo(x, visibleBounds.minY);
+      ctx.lineTo(x, visibleBounds.maxY);
+      ctx.stroke();
+    }
+    for (let y = startMajorY; y <= visibleBounds.maxY; y += majorSpacing) {
+      ctx.beginPath();
+      ctx.moveTo(visibleBounds.minX, y);
+      ctx.lineTo(visibleBounds.maxX, y);
+      ctx.stroke();
     }
     ctx.restore();
 
@@ -170,6 +229,7 @@ export class CanvasEngine {
 
     // ── Static layer (OffscreenCanvas bitmap cache) ──
     if (this.staticDirty && this.staticCtx && this.staticCanvas) {
+      this.staticCtx.setTransform(1, 0, 0, 1, 0, 0);
       this.staticCtx.clearRect(0, 0, this.staticCanvas.width, this.staticCanvas.height);
       this.staticCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
       this.camera.applyTransform(this.staticCtx as unknown as CanvasRenderingContext2D);
@@ -197,6 +257,10 @@ export class CanvasEngine {
       drawShape(ctx, shape, frame);
     }
 
+    if (this.previewShape && isShapeInBounds(this.previewShape, bounds)) {
+      drawShape(ctx, this.previewShape);
+    }
+
     // ── UI layer (selection, handles, visitor avatars) ──
     this.renderUILayer(ctx, dpr);
   }
@@ -210,7 +274,7 @@ export class CanvasEngine {
       const { width, height } = shape.size;
 
       ctx.save();
-      ctx.strokeStyle = '#4A90D9'; // --crayon-blue
+      ctx.strokeStyle = '#2563EB';
       ctx.lineWidth = 2 / this.camera.zoom;
       ctx.setLineDash([6 / this.camera.zoom, 4 / this.camera.zoom]); // more sketchy dash
       
@@ -220,8 +284,8 @@ export class CanvasEngine {
 
       // Resize handles (4 corners) - sketchy style
       const handleSize = 8 / this.camera.zoom;
-      ctx.fillStyle = '#FFF8F0'; // --paper
-      ctx.strokeStyle = '#2D2926'; // --ink
+      ctx.fillStyle = '#F5F0E8';
+      ctx.strokeStyle = '#1C1917';
       ctx.lineWidth = 1.5 / this.camera.zoom;
       for (const [hx, hy] of [
         [x - 2, y - 2],
@@ -236,57 +300,77 @@ export class CanvasEngine {
       ctx.restore();
     }
 
-    // Visitor avatars (24×24 wiggly)
-    for (const visitor of this.frameVisitors) {
+    if (this.selectionMarquee) {
       ctx.save();
-      // Apply a subtle wiggle to the avatar position
-      const wx = visitor.x + (Math.random() - 0.5) * 1;
-      const wy = visitor.y + (Math.random() - 0.5) * 1;
+      ctx.fillStyle = '#2563EB14';
+      ctx.strokeStyle = '#2563EB';
+      ctx.lineWidth = 1.5 / this.camera.zoom;
+      ctx.setLineDash([8 / this.camera.zoom, 6 / this.camera.zoom]);
+      ctx.fillRect(
+        this.selectionMarquee.x,
+        this.selectionMarquee.y,
+        this.selectionMarquee.width,
+        this.selectionMarquee.height,
+      );
+      ctx.strokeRect(
+        this.selectionMarquee.x,
+        this.selectionMarquee.y,
+        this.selectionMarquee.width,
+        this.selectionMarquee.height,
+      );
+      ctx.restore();
+    }
 
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    // Visitor avatars are drawn in screen space so they stay aligned with remote cursors.
+    for (const visitor of this.frameVisitors) {
+      const screen = this.camera.worldToScreen(visitor.x, visitor.y);
+      const avatarX = screen.x;
+      const avatarY = screen.y;
+
+      ctx.save();
       if (visitor.bitmap) {
-        // Draw with sketchy border
         ctx.save();
         ctx.beginPath();
-        ctx.arc(wx, wy, 13, 0, Math.PI * 2);
-        ctx.strokeStyle = '#2D2926'; // --ink
+        ctx.arc(avatarX, avatarY, 13, 0, Math.PI * 2);
+        ctx.strokeStyle = '#1C1917'; // --text-primary
         ctx.lineWidth = 2;
         ctx.stroke();
         ctx.clip();
-        ctx.drawImage(visitor.bitmap, wx - 12, wy - 12, 24, 24);
+        ctx.drawImage(visitor.bitmap, avatarX - 12, avatarY - 12, 24, 24);
         ctx.restore();
       } else {
-        // Fallback: colored circle with initial
-        ctx.fillStyle = '#6B5E54'; // --ink-soft
+        ctx.fillStyle = '#57534E'; // --text-secondary
         ctx.beginPath();
-        ctx.arc(wx, wy, 12, 0, Math.PI * 2);
+        ctx.arc(avatarX, avatarY, 12, 0, Math.PI * 2);
         ctx.fill();
-        ctx.strokeStyle = '#2D2926'; // --ink
+        ctx.strokeStyle = '#1C1917'; // --text-primary
         ctx.lineWidth = 1.5;
         ctx.stroke();
-        
-        ctx.fillStyle = '#FFF8F0'; // --paper
-        ctx.font = 'bold 12px "Patrick Hand", cursive';
+
+        ctx.fillStyle = '#F5F0E8'; // --surface-primary
+        ctx.font = 'bold 12px "DM Sans", system-ui, sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(visitor.handle[0]?.toUpperCase() ?? '?', wx, wy);
+        ctx.fillText(visitor.handle[0]?.toUpperCase() ?? '?', avatarX, avatarY);
       }
 
-      // Name label - sketchy style
-      ctx.fillStyle = '#2D2926'; // --ink
-      ctx.font = `${13 / this.camera.zoom}px "Patrick Hand", cursive`;
+      ctx.fillStyle = '#1C1917'; // --text-primary
+      ctx.font = '13px "DM Sans", system-ui, sans-serif';
       ctx.textAlign = 'center';
-      
-      // Draw background for name label
+      ctx.textBaseline = 'middle';
+
       const labelText = visitor.handle;
       const labelWidth = ctx.measureText(labelText).width + 8;
-      ctx.fillStyle = '#FFF8F0ee'; // semi-transparent paper
-      ctx.fillRect(wx - labelWidth/2, wy + 16, labelWidth, 18);
-      ctx.strokeStyle = '#A69888'; // --ink-faint
+      ctx.fillStyle = '#F5F0E8ee';
+      ctx.fillRect(avatarX - labelWidth / 2, avatarY + 16, labelWidth, 18);
+      ctx.strokeStyle = '#2563EB40';
       ctx.lineWidth = 1;
-      ctx.strokeRect(wx - labelWidth/2, wy + 16, labelWidth, 18);
-      
-      ctx.fillStyle = '#2D2926';
-      ctx.fillText(labelText, wx, wy + 29);
+      ctx.strokeRect(avatarX - labelWidth / 2, avatarY + 16, labelWidth, 18);
+
+      ctx.fillStyle = '#1C1917';
+      ctx.fillText(labelText, avatarX, avatarY + 25);
       ctx.restore();
     }
   }

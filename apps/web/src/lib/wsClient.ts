@@ -34,7 +34,7 @@ export class WsClient {
       } catch { /* ignore malformed */ }
     };
 
-    this.ws.onclose = (e) => {
+    this.ws.onclose = () => {
       if (this.destroyed) return;
       // Auto-reconnect with exponential backoff
       const delay = BACKOFF_STEPS[Math.min(this.reconnectAttempt, BACKOFF_STEPS.length - 1)];

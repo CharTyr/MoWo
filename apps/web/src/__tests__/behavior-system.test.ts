@@ -136,7 +136,6 @@ describe('BehaviorEngine', () => {
   describe('chain depth limit (max 5)', () => {
     it('stops execution at depth 5', () => {
       const callLog: number[] = [];
-      let depth = 0;
 
       // Simulate chained triggers by tracking depth
       const fireChain = (d: number) => {

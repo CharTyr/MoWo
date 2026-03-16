@@ -11,6 +11,7 @@ export type CommandType =
   | 'MoveShape'
   | 'ResizeShape'
   | 'ChangeStyle'
+  | 'UpdateShape'
   | 'AddBehavior'
   | 'DeleteBehavior'
   | 'ReorderZ';
@@ -66,6 +67,24 @@ export class MoveShapeCommand implements Command {
   revert() { roomStore.getState().updateShape(this.shapeId, { position: this.fromPos }); }
 }
 
+export class BatchCommand implements Command {
+  readonly type = 'MoveShape';
+
+  constructor(private commands: Command[]) {}
+
+  apply() {
+    for (const command of this.commands) {
+      command.apply();
+    }
+  }
+
+  revert() {
+    for (let index = this.commands.length - 1; index >= 0; index -= 1) {
+      this.commands[index].revert();
+    }
+  }
+}
+
 export class ResizeShapeCommand implements Command {
   readonly type = 'ResizeShape';
   constructor(
@@ -86,6 +105,17 @@ export class ChangeStyleCommand implements Command {
   ) {}
   apply() { roomStore.getState().updateShape(this.shapeId, { style: this.toStyle }); }
   revert() { roomStore.getState().updateShape(this.shapeId, { style: this.fromStyle }); }
+}
+
+export class UpdateShapeCommand implements Command {
+  readonly type = 'UpdateShape';
+  constructor(
+    private shapeId: string,
+    private fromPatch: Partial<ShapeV1>,
+    private toPatch: Partial<ShapeV1>,
+  ) {}
+  apply() { roomStore.getState().updateShape(this.shapeId, this.toPatch); }
+  revert() { roomStore.getState().updateShape(this.shapeId, this.fromPatch); }
 }
 
 export class AddBehaviorCommand implements Command {

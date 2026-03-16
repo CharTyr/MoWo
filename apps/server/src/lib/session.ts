@@ -24,13 +24,15 @@ export function shouldRenewSession(renewedAt: Date): boolean {
   return Date.now() - renewedAt.getTime() > SESSION_RENEW_THRESHOLD_MS;
 }
 
-export const SESSION_COOKIE_NAME = '__Host-mowo_session';
-export const CSRF_COOKIE_NAME = '__Host-mowo_csrf';
+const isDev = process.env.NODE_ENV === 'development';
+
+export const SESSION_COOKIE_NAME = isDev ? 'mowo_session' : '__Host-mowo_session';
+export const CSRF_COOKIE_NAME = isDev ? 'mowo_csrf' : '__Host-mowo_csrf';
 
 export const SESSION_COOKIE_OPTIONS = {
   path: '/',
   httpOnly: true,
-  secure: process.env.NODE_ENV !== 'development',
+  secure: !isDev,
   sameSite: 'lax' as const,
   maxAge: SESSION_MAX_AGE_MS / 1000,
 };

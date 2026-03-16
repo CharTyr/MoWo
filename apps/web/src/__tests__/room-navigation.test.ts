@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+import type { ShapeV1 } from '@mowo/common';
 import { roomStore } from '../store/roomStore';
 import { viewportStore } from '../store/viewportStore';
 import { modeStore } from '../store/modeStore';
@@ -22,7 +23,22 @@ describe('Phase 13: Room Navigation', () => {
       const newRoom = {
         roomId: 'room-2',
         title: 'Target Room',
-        shapes: [{ id: 's1', type: 'rectangle', position: { x: 0, y: 0 }, size: { width: 10, height: 10 }, rotation: 0, zIndex: 0, style: { strokeColor: '#000', fillColor: 'transparent', strokeWidth: 2, opacity: 1, wiggle: false }, locked: false }],
+        shapes: [{
+          id: 's1',
+          type: 'rectangle' as const,
+          position: { x: 0, y: 0 },
+          size: { width: 10, height: 10 },
+          rotation: 0,
+          zIndex: 0,
+          style: {
+            strokeColor: '#000',
+            fillColor: 'transparent',
+            strokeWidth: 2,
+            opacity: 1,
+            wiggle: false,
+          },
+          locked: false,
+        }] satisfies ShapeV1[],
         behaviors: [],
         portals: [],
       };
@@ -70,7 +86,7 @@ describe('Phase 13: Room Navigation', () => {
 
       // "Accept server" replaces local state
       roomStore.getState().setRoom({
-        shapes: serverSnapshot.shapes as any,
+        shapes: serverSnapshot.shapes as unknown as ShapeV1[],
         draftRevision: serverRevision,
       });
       expect(roomStore.getState().draftRevision).toBe(10);
@@ -79,13 +95,13 @@ describe('Phase 13: Room Navigation', () => {
     it('keeps local draft on "Keep mine" choice', () => {
       roomStore.getState().setRoom({
         roomId: 'room-1',
-        shapes: [{ id: 'local-shape' }] as any,
+        shapes: [{ id: 'local-shape' }] as unknown as ShapeV1[],
         draftRevision: 5,
       });
 
       // "Keep mine" - state unchanged
       expect(roomStore.getState().shapes).toHaveLength(1);
-      expect((roomStore.getState().shapes[0] as any).id).toBe('local-shape');
+      expect((roomStore.getState().shapes[0] as { id: string }).id).toBe('local-shape');
     });
   });
 

@@ -73,7 +73,7 @@ export class Camera {
 
   /** Apply camera transform to a CanvasRenderingContext2D */
   applyTransform(ctx: CanvasRenderingContext2D): void {
-    ctx.setTransform(this._zoom, 0, 0, this._zoom, this._offsetX, this._offsetY);
+    ctx.transform(this._zoom, 0, 0, this._zoom, this._offsetX, this._offsetY);
   }
 
   /** Get the visible world-space bounding box */

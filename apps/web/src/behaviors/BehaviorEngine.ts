@@ -82,8 +82,10 @@ registerAction('incrementCounter', (params, ctx) => {
 registerAction('revealLayer', (params) => {
   const targetShapeId = params.targetShapeId as string | undefined;
   if (!targetShapeId) return;
+  const style = getShapeStyle(targetShapeId);
+  if (!style) return;
   roomStore.getState().updateShape(targetShapeId, {
-    style: { ...getShapeStyle(targetShapeId), opacity: 1 },
+    style: { ...style, opacity: 1 },
   });
 });
 
@@ -134,8 +136,9 @@ export class BehaviorEngine {
     if (chainDepth >= MAX_CHAIN_DEPTH) return;
 
     const { behaviors } = roomStore.getState();
+    const targetShapeIds = resolveBehaviorTargetShapeIds(shapeId);
     const matched = behaviors.filter(
-      (b) => b.shapeId === shapeId && b.trigger === trigger && b.enabled,
+      (b) => targetShapeIds.has(b.shapeId) && b.trigger === trigger && b.enabled,
     );
 
     for (const behavior of matched) {
@@ -157,7 +160,7 @@ export class BehaviorEngine {
       if (!executor) continue;
 
       executor(behavior.action.params, {
-        shapeId,
+        shapeId: behavior.shapeId,
         behaviorId: behavior.id,
         chainDepth: chainDepth + 1,
         isGuest: this.isGuest,
@@ -166,15 +169,18 @@ export class BehaviorEngine {
   }
 
   /** Register canvas event listeners for trigger matching */
-  attachToCanvas(canvas: HTMLCanvasElement, hitTestAt: (x: number, y: number) => string | null): () => void {
+  attachToCanvas(
+    canvas: HTMLCanvasElement,
+    hitTestAtClient: (clientX: number, clientY: number) => string | null,
+  ): () => void {
     const onClick = (e: MouseEvent) => {
-      const shapeId = hitTestAt(e.offsetX, e.offsetY);
+      const shapeId = hitTestAtClient(e.clientX, e.clientY);
       if (shapeId) this.fire('onClick', shapeId);
     };
 
     let hoverShapeId: string | null = null;
     const onMove = (e: MouseEvent) => {
-      const shapeId = hitTestAt(e.offsetX, e.offsetY);
+      const shapeId = hitTestAtClient(e.clientX, e.clientY);
       if (shapeId && shapeId !== hoverShapeId) {
         hoverShapeId = shapeId;
         this.fire('onHover', shapeId);
@@ -209,3 +215,19 @@ export class BehaviorEngine {
 }
 
 export const behaviorEngine = new BehaviorEngine();
+
+function resolveBehaviorTargetShapeIds(shapeId: string): Set<string> {
+  const shapes = roomStore.getState().shapes;
+  const shape = shapes.find((item) => item.id === shapeId);
+  const groupId = typeof shape?.meta?.groupId === 'string' ? shape.meta.groupId : null;
+
+  if (!groupId) {
+    return new Set([shapeId]);
+  }
+
+  return new Set(
+    shapes
+      .filter((item) => item.meta?.groupId === groupId)
+      .map((item) => item.id),
+  );
+}

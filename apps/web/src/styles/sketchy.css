@@ -1,47 +1,123 @@
+/* =============================================
+   MoWo v2 — Component Classes
+   ============================================= */
+
+/* === Legacy class remapping === */
+
+/* .sketchy-border → clean bordered element */
 .sketchy-border {
-  border: 2px solid var(--ink);
-  border-radius: var(--radius-sketchy);
-  box-shadow: var(--shadow-sketchy);
-  transition: transform var(--duration-fast) var(--ease-bounce);
+  border: 1.5px solid var(--surface-deep);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  transition: all var(--dur-fast) var(--ease-out);
+}
+
+.sketchy-border:focus-within {
+  border-color: var(--blueprint);
+  box-shadow: 0 0 0 3px var(--blueprint-tint);
 }
 
 .sketchy-border:active {
   transform: scale(0.98);
-  box-shadow: 1px 1px 0 var(--ink-faint);
 }
 
 .sketchy-dashed {
   border-style: dashed;
 }
 
-/* For larger elements like cards/modals */
+/* .sketchy-card → clean card */
 .sketchy-card {
-  background-color: var(--paper);
-  border: 1.5px solid var(--ink-faint);
-  border-radius: var(--radius-sketchy);
-  box-shadow: var(--shadow-sketchy-lg);
+  background-color: var(--surface-white);
+  border: 1px solid var(--surface-deep);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-card);
+  padding: var(--space-6);
+  position: relative;
+  transition: transform var(--dur-fast) var(--ease-spring),
+              box-shadow var(--dur-fast) var(--ease-out);
+}
+
+.sketchy-card:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-lg);
+}
+
+/* === New component classes === */
+
+/* Blueprint card */
+.card-blueprint {
+  background: var(--surface-white);
+  border: 1.5px solid var(--blueprint-line-strong);
+  border-radius: var(--radius-lg);
   padding: var(--space-6);
   position: relative;
 }
 
-/* SVG Filter approach (for browsers that support it well) */
-.sketchy-filter {
-  filter: url(#sketchy-filter);
+.card-blueprint::before {
+  content: attr(data-fig);
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--blueprint);
+  letter-spacing: 0.05em;
 }
 
-/* We should provide an SVG filter in a global component or as a data URI if possible, 
-   but for CSS utility, we usually define the filter in the HTML. 
-   As an alternative, we stick to the radius trick. */
+/* Tags */
+.tag {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-full);
+  display: inline-block;
+}
 
-/* Helper for rotation to increase organic feel */
-.sketchy-rotate-sm { transform: rotate(-1deg); }
-.sketchy-rotate-md { transform: rotate(1.5deg); }
+.tag-default {
+  background: var(--surface-deep);
+  color: var(--text-secondary);
+}
 
-/* Global Button Hover Wiggle */
-button:not(:disabled):hover {
-  animation: wiggle-subtle 0.3s infinite;
+.tag-blueprint {
+  background: var(--blueprint-tint);
+  color: var(--blueprint);
+  border: 1px solid var(--blueprint-line);
+}
+
+.tag-success {
+  background: rgba(34, 197, 94, 0.08);
+  color: #16A34A;
+}
+
+.tag-error {
+  background: rgba(239, 68, 68, 0.08);
+  color: var(--error);
+}
+
+/* Figure annotation label */
+.fig-label {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--blueprint);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+
+/* Progress bar (Making Software style) */
+.progress-bar {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--blueprint);
+  letter-spacing: 0.05em;
+}
+
+/* === Global interactive defaults === */
+
+button:not(:disabled) {
+  cursor: pointer;
 }
 
 button:not(:disabled):active {
-  transform: scale(0.98);
+  transform: scale(0.97);
 }

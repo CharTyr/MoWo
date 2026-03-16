@@ -72,14 +72,14 @@ describe('Phase 15: Presence Frontend', () => {
 
   describe('room.published version-aware refresh', () => {
     it('ignores notification with older/equal versionNo', () => {
-      let currentVersion = 5;
+      const currentVersion = 5;
       const newVersion = 3;
       const shouldRefetch = newVersion > currentVersion;
       expect(shouldRefetch).toBe(false);
     });
 
     it('triggers refetch for newer versionNo', () => {
-      let currentVersion = 5;
+      const currentVersion = 5;
       const newVersion = 6;
       const shouldRefetch = newVersion > currentVersion;
       expect(shouldRefetch).toBe(true);

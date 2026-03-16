@@ -1,14 +1,24 @@
-* {
+/* =============================================
+   MoWo v2 — Global Base Styles
+   ============================================= */
+
+*, *::before, *::after {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
 }
 
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+}
+
 body {
   font-family: var(--font-body);
-  background-color: var(--paper);
-  color: var(--ink);
+  background-color: var(--surface-primary);
+  color: var(--text-primary);
   min-height: 100vh;
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -16,6 +26,8 @@ body {
 h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-display);
   font-weight: 700;
+  line-height: 1.15;
+  font-optical-sizing: auto;
 }
 
 button, input, select, textarea {
@@ -25,11 +37,13 @@ button, input, select, textarea {
 }
 
 a {
-  color: var(--crayon-blue);
+  color: var(--blueprint);
   text-decoration: none;
+  transition: color var(--dur-fast) var(--ease-out);
 }
 
 a:hover {
+  color: var(--blueprint-deep);
   text-decoration: underline;
 }
 
@@ -39,21 +53,27 @@ a:hover {
   flex-direction: column;
 }
 
-/* Scrollbar styling - sketchy style */
+/* Scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--paper-alt);
+  background: var(--surface-secondary);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--ink-faint);
-  border-radius: 4px;
+  background: var(--text-tertiary);
+  border-radius: var(--radius-sm);
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--ink-soft);
+  background: var(--text-secondary);
+}
+
+/* Selection */
+::selection {
+  background: var(--blueprint-tint);
+  color: var(--text-primary);
 }

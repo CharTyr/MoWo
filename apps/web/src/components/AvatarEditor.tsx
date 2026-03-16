@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { authStore, isAvatarEmpty } from '../store/authStore';
+import { authStore } from '../store/authStore';
 import { saveAvatar } from '../lib/api';
 import { generateWiggleFrames } from '../engine/WiggleSystem';
 
@@ -12,7 +12,7 @@ const MAX_POINTS_PER_STROKE = 500;
 const MAX_UNDO = 20;
 
 const CRAYON_PALETTE = [
-  '#2D2926', '#6B5E54', '#A69888', '#D4C8BC', '#FFF8F0', // Row 1 (基础)
+  '#1C1917', '#57534E', '#A8A29E', '#D6D3D1', '#F5F0E8', // Row 1 (base tones)
   '#D94F4F', '#E8873C', '#F2C94C', '#E06B8D', '#C74B8A', // Row 2 (暖色)
   '#4A90D9', '#5BAE7C', '#8B6FC0', '#4DB6AC', '#5C7AEA', // Row 3 (冷色)
   '#F4A4B8', '#F9D09B', '#A8D8B9', '#A4C4E8', '#C4AAD8'  // Row 4 (柔和)
@@ -58,7 +58,7 @@ export function AvatarEditor({ forced = false }: AvatarEditorProps) {
     ctx.clearRect(0, 0, DISPLAY_SIZE, DISPLAY_SIZE);
 
     // Background
-    ctx.fillStyle = '#FFF8F0'; // --paper
+    ctx.fillStyle = '#F5F0E8'; // --paper
     ctx.fillRect(0, 0, DISPLAY_SIZE, DISPLAY_SIZE);
 
     // Grid lines for reference
@@ -258,7 +258,7 @@ function WigglePreview({ strokes, size }: { strokes: AvatarStroke[]; size: numbe
       ctx.clearRect(0, 0, size, size);
 
       // Background for preview
-      ctx.fillStyle = '#FFF8F0';
+      ctx.fillStyle = '#F5F0E8';
       ctx.fillRect(0, 0, size, size);
 
       for (const { stroke, frames } of wiggleData) {
