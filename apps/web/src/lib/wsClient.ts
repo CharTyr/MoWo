@@ -1,6 +1,7 @@
 import { roomStore } from '../store/roomStore';
 import { fetchRoom } from './api';
 import type { ShapeV1, BehaviorV1, PortalV1 } from '@mowo/common';
+import { toast } from '../store/toastStore';
 
 type MessageHandler = (msg: Record<string, unknown>) => void;
 
@@ -14,6 +15,7 @@ export class WsClient {
   private handlers = new Map<string, MessageHandler[]>();
   private destroyed = false;
   private currentVersionNo = 0;
+  private isOffline = false;
 
   constructor(url: string) {
     this.url = url;
@@ -24,6 +26,10 @@ export class WsClient {
     this.ws = new WebSocket(this.url);
 
     this.ws.onopen = () => {
+      if (this.isOffline) {
+        toast.success('已恢复网络连接！');
+        this.isOffline = false;
+      }
       this.reconnectAttempt = 0;
     };
 
@@ -36,6 +42,10 @@ export class WsClient {
 
     this.ws.onclose = () => {
       if (this.destroyed) return;
+      if (!this.isOffline) {
+        toast.error('您已断开连接，正在尝试重连...');
+        this.isOffline = true;
+      }
       // Auto-reconnect with exponential backoff
       const delay = BACKOFF_STEPS[Math.min(this.reconnectAttempt, BACKOFF_STEPS.length - 1)];
       this.reconnectAttempt++;

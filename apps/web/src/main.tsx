@@ -13,6 +13,7 @@ import { RequireAuth, RedirectIfAuth, RequireAvatar } from './components/RouteGu
 import { ErrorBoundary, UIErrorFallback } from './components/ErrorBoundary';
 import { HomePage } from './pages/HomePage';
 import { RoomByHandlePage, RoomPage } from './pages/RoomPage';
+import { ToastContainer } from './components/ui/ToastContainer';
 
 function App() {
   useEffect(() => {
@@ -21,6 +22,7 @@ function App() {
 
   return (
     <ErrorBoundary fallback={(err, reset) => <UIErrorFallback error={err} reset={reset} />}>
+      <ToastContainer />
       <BrowserRouter>
         <Routes>
           <Route path="/login" element={<RedirectIfAuth><LoginPage /></RedirectIfAuth>} />
