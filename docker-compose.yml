@@ -45,4 +45,8 @@ services:
 
 volumes:
   pgdata:
+    name: openroom_pgdata
+    external: true
   miniodata:
+    name: openroom_miniodata
+    external: true
